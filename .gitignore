@@ -8,3 +8,6 @@ results/
 
 .DS_Store
 __pycache__/
+
+# Local copies of cited papers, for reading only: under copyright, never committed
+literature/
