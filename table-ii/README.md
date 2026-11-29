@@ -74,7 +74,7 @@ share the same.
   level reports 1.56: it misplaces one income state's kink and leaves out the 1.16 percent of households who have no
   assets and are in the third-lowest income state. With econ-ark 0.17.2 (version 2.1's records) HARK's levels did the
   same and reported about 1.57, because HARK laid out each income state's grid from its own natural limit
-  (econ-ark/HARK#1858 and #1875 fixed that).
+  (econ-ark/HARK#1858 fixed that).
 - **Why Aiyagari's numbers differ.** His Working Paper 502 describes his method, but a reimplementation from that
   description does not reproduce his table (`docs/model.md`).
 - **Anything about the AR(1) economy.** Every cell is the seven-state chain's economy, as Aiyagari's table is.

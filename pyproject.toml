@@ -16,7 +16,7 @@ license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"  # HARK main requires 3.12
 dependencies = [
-    # HARK main, pinned to a commit: it carries fixes in no release yet (#1858, #1875). Move the pin on purpose.
+    # HARK main, pinned to a commit: it carries a fix in no release yet (econ-ark/HARK#1858). Move the pin on purpose.
     "econ-ark @ git+https://github.com/econ-ark/HARK@c9f3988047187e043d42f3284ae691d1b3286920",
     "matplotlib",
     "numpy>=2",

@@ -282,12 +282,12 @@ Each of these made two solutions of the economy differ before it was found; each
   the current one. Where the artificial limit binds, zero assets was then resolved on neither grid: not on the
   current one, where the kink is, nor on the grid of a next state whose marginal value kinks there. In the knife-edge
   cell that misplaced the third-lowest state's kink at every grid tried, up to 3,200 points. Fixed: HARK's main
-  branch starts the grid at a binding limit (econ-ark/HARK#1858 and #1875). The fix is in no release yet, so the
+  branch starts each state's grid at a binding limit (econ-ark/HARK#1858). The fix is in no release yet, so the
   package requires HARK's main branch at a pinned commit.
 - **HARK's Markov rule.** On HARK's main branch at the commit this REMARK pins, `MarkovConsumerType`'s unconstrained
   consumption function for a state in which the artificial limit binds starts with a knot at the one-period natural
-  limit, where consumption is zero, and continues from the binding limit, so the kink is a knot (econ-ark/HARK#1858
-  and #1875). In econ-ark 0.17.2, which version 2.1 used, the first knot was $(0, 0)$ and the next ones lay at
-  negative market resources, out of order. HARK finds a segment by a binary search that is right for every positive
+  limit, where consumption is zero, and continues from the binding limit, so the kink is a knot (econ-ark/HARK#1858).
+  In econ-ark 0.17.2, which version 2.1 used, the first knot was $(0, 0)$ and the next ones lay at negative market
+  resources, out of order. HARK finds a segment by a binary search that is right for every positive
   $m$, which is all a household ever has (`Equilibrium.rule` writes the knots out, and
   `aiyagari1994qje.evaluate_rule` reads them as HARK does).
