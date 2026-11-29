@@ -4,10 +4,11 @@ build-backend = "uv_build"
 
 # The package aiyagari1994qje (in src/) is the computation of AiyagariMarkovHARK.ipynb.
 # Other projects install it from git; its dependencies are ranges so that it fits their
-# environments. uv.lock pins every version for this repository's own runs.
+# environments, except HARK, pinned to a commit of its main branch (below). uv.lock pins every
+# version for this repository's own runs.
 [project]
 name = "aiyagari1994qje"
-version = "2.1.0"
+version = "2.2.0"
 description = "Aiyagari (1994): uninsured idiosyncratic risk and aggregate saving, solved with HARK"
 authors = [{ name = "Adam Edwards", email = "edwardsadam01@gmail.com" }]
 readme = "README.md"

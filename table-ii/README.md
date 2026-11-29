@@ -39,9 +39,9 @@ share the same.
 
 [`accuracy.md`](accuracy.md) has the numbers behind each of these.
 
-- **The default level is accurate.** Against the converged solution, HARK's medium level is within 0.00003
-  percentage points in every cell, and dolo's within 0.0006. HARK's low level is within 0.0003 and its high level
-  within 0.00004; dolo's low level within 0.0097 and its high level within 0.0001.
+- **The default level is accurate.** Against the converged solution, HARK's medium level is within 0.00002
+  percentage points in every cell, and dolo's within 0.0006. HARK's low level is within 0.00015 and its high level
+  within 0.00003; dolo's low level within 0.0097 and its high level within 0.0001.
 - **dolo approaches the converged solution from below.** Its rule is interpolated linearly, so households save a
   little too much and its interest rate is below the converged one in every cell, at every level, by about a quarter
   as much with each doubling of the rule's points. HARK's cubic rule is on either side, within the population
@@ -49,8 +49,9 @@ share the same.
 - **The toolkits agree because both are accurate.** Their interest rates differ by at most 0.0097 percentage points
   at the low level, 0.0006 at the medium level and 0.00013 at the high level. In version 2.0 they agreed to 0.0032 at
   the medium level while both understated the rate by up to 0.009, an error they shared.
-- **Each toolkit at its own defaults is far less accurate.** HARK with version 1.1's settings is within 0.12
-  percentage points (0.037 on average); its coarse rule and short simulation pull in opposite directions. DolARK as
+- **Each toolkit at its own defaults is far less accurate.** HARK with version 1.1's settings is within 0.048
+  percentage points (0.016 on average; 0.12 and 0.037 with econ-ark 0.17.2, whose coarse rule erred more); its
+  coarse rule and short simulation pull in opposite directions. DolARK as
   released, on the first DolARK notebook's grid, understates the rate by up to 1.17 percentage points, and in the
   riskiest cell finds no steady state in 30 minutes; on 400 points to 150 it understates it by up to 0.027.
 - **Aiyagari's numbers are not exact.** They differ from the converged solution by up to 0.26 percentage points, 0.07
@@ -58,7 +59,7 @@ share the same.
   other 16, most where income is most persistent and volatile and households most averse to risk. His saving rates
   are δα/(r + δ) at his interest rates, rounded, in every cell. Why his numbers differ is in
   [`../docs/model.md`](../docs/model.md), "How Aiyagari solved it".
-- **The diagnostics are clean.** At the medium level, HARK's largest Euler equation error is 0.19 percent and dolo's
+- **The diagnostics are clean.** At the medium level, HARK's largest Euler equation error is 0.05 percent and dolo's
   0.16 percent; HARK's goods-market residual is below 1e-10 and dolo's below 3e-6; and no household lies beyond
   either grid.
 
@@ -67,11 +68,13 @@ share the same.
 - **That the converged solution is exact.** In the three cells where every method was solved at rising precision,
   the converged solution is within about 0.0001 percentage points of the limit all of them approach. Its population
   grid, 6,000 points, is also HARK's high level's, so the two share that grid's error.
-- **The share at the borrowing limit at σ = 0.2, ρ = 0.9, μ = 3, in HARK's records.** That share is a knife edge in
-  this cell (`docs/model.md`). The converged solution gives 2.73 percent, and dolo's medium and high levels, with the
-  kink restored, 2.72 and 2.73. HARK's levels, linear or cubic, report about 1.57: they misplace one income state's
-  kink and leave out the 1.16 percent of households who have no assets and are in the third-lowest income state.
-  Their mean MPC there is 0.007 too low for the same reason.
+- **The share at the borrowing limit at σ = 0.2, ρ = 0.9, μ = 3, in dolo's low level and DolARK as released.** That
+  share is a knife edge in this cell (`docs/model.md`). The converged solution gives 2.73 percent; HARK's levels give
+  2.73 on HARK's main branch, and dolo's medium and high levels, with the kink restored, 2.72 and 2.73. dolo's low
+  level reports 1.56: it misplaces one income state's kink and leaves out the 1.16 percent of households who have no
+  assets and are in the third-lowest income state. With econ-ark 0.17.2 (version 2.1's records) HARK's levels did the
+  same and reported about 1.57, because HARK laid out each income state's grid from its own natural limit
+  (econ-ark/HARK#1858 and #1875 fixed that).
 - **Why Aiyagari's numbers differ.** His Working Paper 502 describes his method, but a reimplementation from that
   description does not reproduce his table (`docs/model.md`).
 - **Anything about the AR(1) economy.** Every cell is the seven-state chain's economy, as Aiyagari's table is.

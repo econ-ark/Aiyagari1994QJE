@@ -17,6 +17,15 @@ The two toolkits solve one economy, Aiyagari's seven-state Tauchen chain for inc
 
 For the baseline calibration, the HARK notebook also draws the consumption functions, the distribution of wealth, and the supply of and demand for capital, and writes those figures and the economy's key numbers to `baseline/` for other documents to use. The HARK computation is also a Python package, `aiyagari1994qje`, that other programs can install to compute the same numbers and draw the same figures. [`docs/model.md`](docs/model.md) states the economy exactly, for a comparison of toolkits.
 
+## What Changed in Version 2.2
+
+Version 2.2 solves the HARK side with HARK's main branch, pinned to a commit, in place of econ-ark 0.17.2.
+
+- **HARK's main branch.** econ-ark 0.17.2 laid out each income state's grid of assets from that state's own natural borrowing limit, so where the limit binds, zero assets fell between grid points. In one cell, σ = 0.2, ρ = 0.9, μ = 3, the share of households at the limit turns on where one income state's kink falls; there HARK reported 1.57 percent at every level, against 2.73 converged. HARK's main branch starts the grid at a binding limit (econ-ark/HARK#1858 and #1875), and HARK's levels now report 2.73 ([`docs/model.md`](docs/model.md), "HARK's grid where the limit binds"). The fix is in no release of econ-ark yet, so the package requires HARK's main branch at a pinned commit, which pip installs from GitHub, and Python 3.12 or later, as HARK's main branch does.
+- **HARK's records** in `table-ii/`, both notebooks and `baseline/` are regenerated. At the low, medium and high levels HARK's interest rates move by at most 0.0002 percentage points. HARK with version 1.1's settings moves more: it is within 0.048 percentage points of the converged solution, not 0.12, because its 48-point rule now overstates saving by about 2 percent, not 9.
+
+At the baseline the quoted numbers do not change at the precision quoted.
+
 ## What Changed in Version 2.1
 
 Version 2.1 makes the default settings accurate, not only converging, and states the economy in Aiyagari's units.
@@ -150,10 +159,10 @@ Across the 24 cells of Table II, the interest rate compared with the converged s
 | Solution | Largest gap | Mean gap |
 |---|---|---|
 | Aiyagari (1994), as published | 0.26 pp | 0.071 pp |
-| HARK, version 1.1's settings (the rule on 48 points, the population simulated) | 0.12 pp | 0.037 pp |
+| HARK, version 1.1's settings (the rule on 48 points, the population simulated) | 0.048 pp | 0.016 pp |
 | DolARK as released, on the first DolARK notebook's grid (75 points to 300) | 1.17 pp, and no steady state in one cell | 0.54 pp |
 | DolARK as released, on 400 points to 150 | 0.027 pp | 0.016 pp |
-| HARK, medium level (the default) | 0.00003 pp | 0.00001 pp |
+| HARK, medium level (the default) | 0.00002 pp | 0.00001 pp |
 | dolo, medium level (the default) | 0.00052 pp | 0.00020 pp |
 | HARK, high level | 0.00003 pp | 0.00001 pp |
 | dolo, high level | 0.00010 pp | 0.00004 pp |
@@ -286,7 +295,7 @@ If you use this implementation, please cite:
   author = {Edwards, Adam},
   title = {Aiyagari (1994QJE): Uninsured Idiosyncratic Risk and Aggregate Saving - Computational Implementation},
   url = {https://github.com/econ-ark/Aiyagari1994QJE},
-  version = {2.1.0},
+  version = {2.2.0},
   year = {2024}
 }
 ```

@@ -24,13 +24,13 @@
   "effective_member": {
     "income_process": "Tauchen's method: 7 states, the outermost 3 unconditional standard deviations out",
     "log_labor_endowment_by_state": [
-      -0.6224699341376336,
-      -0.42246993413763356,
-      -0.22246993413763352,
-      -0.02246993413763352,
-      0.17753006586236655,
-      0.3775300658623666,
-      0.5775300658623665
+      -0.6224699341376339,
+      -0.4224699341376338,
+      -0.22246993413763375,
+      -0.022469934137633735,
+      0.17753006586236633,
+      0.37753006586236637,
+      0.5775300658623663
     ],
     "transition_matrix": [
       [
@@ -98,17 +98,17 @@
       ]
     ],
     "stationary_probabilities": [
-      0.007165480670874584,
-      0.06402863868642776,
-      0.2413066346595799,
+      0.007165480670874558,
+      0.06402863868642766,
+      0.24130663465958,
       0.3749984919662351,
-      0.2413066346595802,
-      0.0640286386864279,
-      0.007165480670874641
+      0.24130663465958027,
+      0.06402863868642791,
+      0.007165480670874639
     ],
-    "mean_labor_endowment": 1.0000000000000002,
-    "standard_deviation_of_log_endowment": 0.21202085094502626,
-    "autocorrelation_of_log_endowment": 0.5988166090716088,
+    "mean_labor_endowment": 1.0,
+    "standard_deviation_of_log_endowment": 0.21202085094502623,
+    "autocorrelation_of_log_endowment": 0.5988166090716087,
     "borrowing_limit": 0.0
   },
   "settings": {
@@ -129,7 +129,7 @@
     "seed": 0
   },
   "equilibrium": {
-    "interest_rate": 0.0387848,
+    "interest_rate": 0.0387849,
     "saving_rate": 0.242455,
     "saving_rate_from_capital": 0.242455,
     "wage": 1.19412,
@@ -144,28 +144,28 @@
   },
   "capital_relative_to_complete_markets": 1.03817,
   "wealth_distribution": {
-    "gini": 0.390061,
+    "gini": 0.390067,
     "share_of_richest": {
-      "1_percent": 0.0376243,
-      "5_percent": 0.147255,
-      "10_percent": 0.256077,
-      "20_percent": 0.430052,
-      "30_percent": 0.568389
+      "1_percent": 0.0376248,
+      "5_percent": 0.147257,
+      "10_percent": 0.25608,
+      "20_percent": 0.430056,
+      "30_percent": 0.568394
     },
-    "share_at_borrowing_constraint": 0.00339257
+    "share_at_borrowing_constraint": 0.00339767
   },
-  "average_marginal_propensity_to_consume": 0.0552187,
+  "average_marginal_propensity_to_consume": 0.0552219,
   "return_patience_factor": 0.961775,
   "perfect_foresight_marginal_propensity_to_consume": 0.0382253,
   "diagnostics": {
     "euler_equation_error": {
-      "mean_absolute": 3.77693e-07,
-      "largest_absolute": 0.000666694
+      "mean_absolute": 5.35459e-08,
+      "largest_absolute": 0.000319726
     },
-    "market_clearing_residual": 2.08278e-13,
-    "goods_market_residual": 3.28348e-14,
+    "market_clearing_residual": 6.4837e-14,
+    "goods_market_residual": 1.07969e-14,
     "share_beyond_the_rule_s_grid": 0.0,
-    "share_beyond_the_population_s_grid": 1.3667e-156
+    "share_beyond_the_population_s_grid": 1.41195e-156
   },
   "aiyagari_1994": {
     "interest_rate": 0.038767,

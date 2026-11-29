@@ -175,7 +175,7 @@ endogenous grid method in plain numpy on the stated chain, the rule on 4,000 poi
 6,000, the interest rate to 1e-12), is within about 0.0001 percentage points of the limit every method approaches.
 It has solved all 24 cells ([`../table-ii/reference-converged.json`](../table-ii/reference-converged.json)). Against it
 ([`../table-ii/accuracy.md`](../table-ii/accuracy.md)):
-- **At the medium level** HARK's interest rate is within 0.00003 percentage points in every cell and dolo's within
+- **At the medium level** HARK's interest rate is within 0.00002 percentage points in every cell and dolo's within
   0.0006. dolo's is below it in every cell, as linear interpolation implies; HARK's cubic rule is on either side.
 - **At the high level** both are within 0.0001.
 - **The Gini coefficient** is within 0.0002 at the medium level, and the population's grid sets that error.
@@ -185,7 +185,7 @@ It has solved all 24 cells ([`../table-ii/reference-converged.json`](../table-ii
 
 **Each toolkit at its own defaults.** A user who takes each toolkit as it comes gets less:
 - **HARK with version 1.1's settings** (the rule on 48 points to 20 wage units, linear, the population simulated) is
-  off by up to 0.12 percentage points.
+  off by up to 0.048 percentage points on HARK's main branch, and was off by up to 0.12 with econ-ark 0.17.2.
 - **DolARK's own route, as released** ([`../dolark-environment/as_released.py`](../dolark-environment/as_released.py)):
   dolark's `find_steady_state`, with the rule and the population on one evenly spaced grid and cubic interpolation.
   On the first DolARK notebook's grid, 75 points to 300, it understates the interest rate in every cell it solves,
@@ -209,11 +209,12 @@ Each of these made two solutions of the economy differ before it was found; each
   interest rate recomputed with the chain's mean endowment. Fixed: the chain's mean endowment throughout.
 - **A simulation's burn-in.** The original HARK settings simulated 1,000 households, starting poor, and averaged
   periods 300 to 998. At the baseline $\beta(1 + r) = 0.997$, the distribution's upper tail fills in over centuries,
-  and those periods' mean assets fall 3 percent short of the stationary mean. Fixed: the stationary distribution,
+  and those periods' mean assets fall 3.5 percent short of the stationary mean. Fixed: the stationary distribution,
   computed directly.
-- **The rule's grid.** The original HARK settings computed the rule on 48 points up to 20 wage units; at the baseline's
-  interest rate that rule overstates mean assets by about 9 percent. The two errors pulled in opposite directions,
-  and the original equilibrium, 3.862 percent, was within 0.02 of Aiyagari's for that reason.
+- **The rule's grid.** The original HARK settings computed the rule on 48 points up to 20 wage units; at the original
+  equilibrium's interest rate that rule overstates mean assets by about 2 percent on HARK's main branch, and overstated
+  them by about 9 percent with econ-ark 0.17.2. The two errors pulled in opposite directions, and the first version's
+  equilibrium, 3.862 percent, was within 0.02 of Aiyagari's for that reason.
 - **The kink.** dolo's rule is linear between fixed points of assets and has no point at the kink where households
   begin to save, so its Euler equation errors are largest there (up to 3.4 percent at the medium level) and its share
   of households at the borrowing limit converges more slowly than HARK's, whose endogenous grid has a point at the
@@ -270,10 +271,19 @@ Each of these made two solutions of the economy differ before it was found; each
     at which households start to save, so it is (just) at the limit.
   - Households with no assets in that state are about 1.16 percent of the population. Every solution that misplaces
     that kink by more than 0.000014 moves them out of the share at the limit.
-  - The converged solution's share at the limit is 2.73 percent. HARK's levels, linear or cubic, misplace that kink
-    and report about 1.57, with a mean MPC 0.007 too low; dolo with its kink restored reports 2.72 at the medium
-    level (`table-ii/accuracy.md` leaves this cell out of the largest differences in the share and the MPC).
+  - The converged solution's share at the limit is 2.73 percent. HARK's levels report 2.73 on HARK's main branch, and
+    dolo with its kink restored 2.72 at the medium level; dolo's low level misplaces that kink and reports 1.56
+    (`table-ii/accuracy.md` leaves this cell out of the largest differences in the share and the MPC).
+  - With econ-ark 0.17.2, which version 2.1 used, HARK's levels, linear or cubic, misplaced it and reported about
+    1.57, with a mean MPC 0.007 too low (see "HARK's grid where the limit binds", below).
   - An interest rate about 0.003 percentage points higher would put those households on the other side.
+- **HARK's grid where the limit binds.** econ-ark 0.17.2 laid out each income state's grid of end-of-period assets
+  from that state's own natural limit, and interpolated each next state's marginal value from that state's grid onto
+  the current one. Where the artificial limit binds, zero assets was then resolved on neither grid: not on the
+  current one, where the kink is, nor on the grid of a next state whose marginal value kinks there. In the knife-edge
+  cell that misplaced the third-lowest state's kink at every grid tried, up to 3,200 points. Fixed: HARK's main
+  branch starts the grid at a binding limit (econ-ark/HARK#1858 and #1875). The fix is in no release yet, so the
+  package requires HARK's main branch at a pinned commit.
 - **HARK's Markov rule.** On HARK's main branch at the commit this REMARK pins, `MarkovConsumerType`'s unconstrained
   consumption function for a state in which the artificial limit binds starts with a knot at the one-period natural
   limit, where consumption is zero, and continues from the binding limit, so the kink is a knot (econ-ark/HARK#1858
