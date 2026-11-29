@@ -3,11 +3,13 @@
     .venv-hark/bin/python   table-ii/record.py hark high      [--processes N]
     .venv-dolark/bin/python table-ii/record.py dolark high    [--processes N]
     .venv-hark/bin/python   table-ii/record.py reference converged
+    .venv-dolark/bin/python table-ii/record.py dolark-as-released original|fine
 
 hark solves with the package aiyagari1994qje at the level's Settings (aiyagari1994qje.LEVELS: original,
 low, medium, high); dolark with dolark-environment/aiyagari_dolark.py at its own LEVELS (low, medium,
 high); reference with aiyagari1994qje.reference at its defaults, the converged solution (level "converged":
-the rule on 4,000 points in levels, the population on 6,000, the interest rate to 1e-12). Each cell is solved in its own single-threaded process. The file records, beside each cell's
+the rule on 4,000 points in levels, the population on 6,000, the interest rate to 1e-12); dolark-as-released with
+DolARK's own route, find_steady_state (dolark-environment/as_released.py, its LEVELS: original, fine). Each cell is solved in its own single-threaded process. The file records, beside each cell's
 numbers, the commit and whether the tree was dirty, the versions, the machine and each cell's duration:
 a duration is read with its machine beside it.
 """
@@ -90,7 +92,17 @@ def solve_reference(cell, level):
     }
 
 
-SOLVERS = {"hark": solve_hark, "dolark": solve_dolark, "reference": solve_reference}
+def solve_dolark_as_released(cell, level):
+    import warnings
+    warnings.filterwarnings("ignore")
+    sys.path.insert(0, os.path.join(REPO, "dolark-environment"))
+    from as_released import LEVELS, steady_state
+
+    return steady_state(*cell, **LEVELS[level])
+
+
+SOLVERS = {"hark": solve_hark, "dolark": solve_dolark, "reference": solve_reference,
+           "dolark-as-released": solve_dolark_as_released}
 
 
 def _solve(job):
@@ -118,7 +130,7 @@ def _provenance(toolkit):
         except PackageNotFoundError:
             return None
 
-    packages = ["numpy", "scipy"] + {"hark": ["econ-ark"], "dolark": ["dolo", "dolark", "dolang"], "reference": []}[toolkit]
+    packages = ["numpy", "scipy"] + {"hark": ["econ-ark"], "reference": []}.get(toolkit, ["dolo", "dolark", "dolang"])
     return {
         "commit": git("rev-parse", "HEAD") or None,
         "dirty": bool(git("status", "--porcelain", "--", ".", ":!table-ii/*.json")),
@@ -151,6 +163,11 @@ def main():
         sys.path.insert(0, os.path.join(REPO, "dolark-environment"))
         from aiyagari_dolark import LEVELS
         settings = LEVELS[args.level]
+    elif args.toolkit == "dolark-as-released":
+        sys.path.insert(0, os.path.join(REPO, "dolark-environment"))
+        from as_released import LEVELS
+        settings = dict(LEVELS[args.level], grid="evenly spaced over [-1e-10, top]", interpolation="cubic",
+                        population="dolo's ergodic_distribution on the rule's grid", root="find_steady_state's")
     else:
         settings = {"rule_points": 4000, "rule_top": 500.0, "population_points": 6000, "population_top": 300.0,
                     "interest_rate_tolerance": 1e-12}
