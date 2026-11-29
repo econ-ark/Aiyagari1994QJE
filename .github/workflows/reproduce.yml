@@ -1,7 +1,7 @@
 # Keeps the REMARK reproducible.
 #   quick   every push and pull request: build the pinned environments with uv and run reproduce_min.sh,
 #           which checks the package's numbers against baseline/numbers.json
-#   package every push and pull request: install the package with pip on Python 3.11 to 3.14, as
+#   package every push and pull request: install the package with pip on Python 3.12 to 3.14, as
 #           another project would, and check its numbers against baseline/numbers.json
 #   docker  every push and pull request: build the Dockerfile (linux/amd64)
 #   full    release tags and manual runs: run the full reproduce.sh inside the Docker image,
@@ -42,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.11", "3.12", "3.13", "3.14"]
+        python: ["3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

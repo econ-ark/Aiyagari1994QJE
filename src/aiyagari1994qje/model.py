@@ -286,9 +286,11 @@ def rule_of(households):
     approaching its limiting line above the last, and the constraint c = m; market resources and consumption are in
     units of the wage.
 
-    In econ-ark 0.17.2 the unconstrained rule's first knot is (0, 0) and the next ones lie at negative market
-    resources, where HARK's endogenous grid starts from the one-period natural limit; HARK finds the segment by a
-    binary search that is right for every positive m, which is all a household ever has, and so does rules.evaluate.
+    On HARK's main branch at the pinned commit, the unconstrained rule's first knot is at the one-period natural
+    limit, with consumption zero, and the next ones start at the binding limit (zero assets), so the kink is a knot.
+    (In econ-ark 0.17.2 the first knot was (0, 0) and the next ones lay at negative market resources.) HARK finds the
+    segment by a binary search that is right for every positive m, which is all a household ever has, and so does
+    rules.evaluate.
 
     Only a linearly interpolated rule can be written out this way; a rule solved with cubic_interpolation raises.
     """

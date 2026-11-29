@@ -4,22 +4,23 @@ build-backend = "uv_build"
 
 # The package aiyagari1994qje (in src/) is the computation of AiyagariMarkovHARK.ipynb.
 # Other projects install it from git; its dependencies are ranges so that it fits their
-# environments. uv.lock pins every version for this repository's own runs.
+# environments, except HARK, pinned to a commit of its main branch (below). uv.lock pins every
+# version for this repository's own runs.
 [project]
 name = "aiyagari1994qje"
-version = "2.1.0"
+version = "2.2.0"
 description = "Aiyagari (1994): uninsured idiosyncratic risk and aggregate saving, solved with HARK"
 authors = [{ name = "Adam Edwards", email = "edwardsadam01@gmail.com" }]
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-requires-python = ">=3.11"
+requires-python = ">=3.12"  # HARK main requires 3.12
 dependencies = [
-    "econ-ark>=0.17",
+    # HARK main, pinned to a commit: it carries a fix in no release yet (econ-ark/HARK#1858). Move the pin on purpose.
+    "econ-ark @ git+https://github.com/econ-ark/HARK@c9f3988047187e043d42f3284ae691d1b3286920",
     "matplotlib",
     "numpy>=2",
     "scipy",
-    "sympy",  # econ-ark 0.17 imports sympy without declaring it
 ]
 
 [dependency-groups]

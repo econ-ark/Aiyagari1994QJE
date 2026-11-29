@@ -17,6 +17,15 @@ The two toolkits solve one economy, Aiyagari's seven-state Tauchen chain for inc
 
 For the baseline calibration, the HARK notebook also draws the consumption functions, the distribution of wealth, and the supply of and demand for capital, and writes those figures and the economy's key numbers to `baseline/` for other documents to use. The HARK computation is also a Python package, `aiyagari1994qje`, that other programs can install to compute the same numbers and draw the same figures. [`docs/model.md`](docs/model.md) states the economy exactly, for a comparison of toolkits.
 
+## What Changed in Version 2.2
+
+Version 2.2 solves the HARK side with HARK's main branch, pinned to a commit, in place of econ-ark 0.17.2.
+
+- **HARK's main branch.** econ-ark 0.17.2 laid out each income state's grid of assets from that state's own natural borrowing limit, so where the limit binds, zero assets fell between grid points. In one cell, σ = 0.2, ρ = 0.9, μ = 3, the share of households at the limit turns on where one income state's kink falls; there HARK reported 1.57 percent at every level, against 2.73 converged. HARK's main branch starts each state's grid at a binding limit (econ-ark/HARK#1858), and HARK's levels now report 2.73 ([`docs/model.md`](docs/model.md), "HARK's grid where the limit binds"). The fix is in no release of econ-ark yet, so the package requires HARK's main branch at a pinned commit, which pip installs from GitHub, and Python 3.12 or later, as HARK's main branch does.
+- **HARK's records** in `table-ii/`, both notebooks and `baseline/` are regenerated. At the low, medium and high levels HARK's interest rates move by at most 0.0002 percentage points. HARK with version 1.1's settings moves more: it is within 0.048 percentage points of the converged solution, not 0.12, because its 48-point rule now overstates saving by about 2 percent, not 9.
+
+At the baseline the quoted numbers do not change at the precision quoted.
+
 ## What Changed in Version 2.1
 
 Version 2.1 makes the default settings accurate, not only converging, and states the economy in Aiyagari's units.
@@ -47,7 +56,7 @@ The baseline's quoted numbers change little: the interest rate is 3.88 percent (
 - **Converged Results, Shown to Converge**: named levels of settings, with the record of each toolkit at each level in `table-ii/`
 - **Diagnostics That Need No Reference Solution**: Euler equation errors, the residuals of the markets for capital and goods, and the share of households beyond each grid, for every equilibrium
 - **Baseline Figures and Numbers**: consumption functions, the wealth distribution and the capital market at the baseline calibration, as PNG and SVG files and a JSON file of numbers that records the economy actually solved
-- **Installable Package**: `aiyagari1994qje`, the model code, installs with pip on Python 3.11 to 3.14
+- **Installable Package**: `aiyagari1994qje`, the model code, installs with pip on Python 3.12 to 3.14
 - **Pinned Environments**: Every package version is fixed in `uv.lock` and `dolark-environment/uv.lock`; a `Dockerfile` reproduces everything in a container
 - **Educational Focus**: Notebooks that build the economy step by step, show what makes a numerical solution wrong and how to tell, and end with exercises
 
@@ -83,7 +92,7 @@ conda activate Aiyagari1994QJE
 
 ### Option 4: Cloud Execution
 
-Click the Binder badge above to open the notebooks in your browser without installing anything. Choose the kernel named after each notebook's method: **Aiyagari (HARK 0.17.2)** or **Aiyagari (DolARK)**. Binder's machines are slower than a laptop and vary; both notebooks take longer there.
+Click the Binder badge above to open the notebooks in your browser without installing anything. Choose the kernel named after each notebook's method: **Aiyagari (HARK)** or **Aiyagari (DolARK)**. Binder's machines are slower than a laptop and vary; both notebooks take longer there.
 
 ## Why There Are Two Environments
 
@@ -91,7 +100,7 @@ The two notebooks need package versions that cannot be installed together. The H
 
 | Environment | Python | Pinned key packages | Runs |
 |---|---|---|---|
-| `.venv-hark` | 3.14.7 | `econ-ark` 0.17.2, `numpy` 2.5.4, `scipy` 1.18.1, `pandas` 3.0.6 | `AiyagariMarkovHARK.ipynb` |
+| `.venv-hark` | 3.14.7 | `econ-ark` from HARK's main branch at c9f3988, `numpy` 2.5.4, `scipy` 1.18.1, `pandas` 3.0.6 | `AiyagariMarkovHARK.ipynb` |
 | `.venv-dolark` | 3.9.23 | `dolark` at commit `b0eef38`, `dolo` 0.4.9.20, `dolang` 0.0.20, `numpy` 1.26.4 | `AiyagariDolARK.ipynb` |
 
 `.venv-hark` holds the package `aiyagari1994qje` as an editable install, so the notebook uses the code in `src/`. The DolARK notebook imports the package's population module from `src/` directly: it needs only numpy and scipy, and the package's names are imported lazily, so importing it there does not import HARK. To work in the notebooks interactively after running `./setup_envs.sh`:
@@ -133,7 +142,7 @@ The two notebooks need package versions that cannot be installed together. The H
 | `Dockerfile` | Container that runs `reproduce.sh` |
 | `binder/environment.yml`, `binder/postBuild` | Binder and REMARK-tooling adapter: installs uv, then builds the environments |
 | `myst.yml`, `.github/workflows/myst-deploy.yml` | Publishes the notebooks as a website on GitHub Pages on every push to `main` |
-| `.github/workflows/reproduce.yml`, `.github/check_baseline.py` | CI: on every push, runs `reproduce_min.sh`, installs the package with pip on Python 3.11 to 3.14 and checks its numbers, and builds the Docker image; on release tags and on demand, runs the full reproduction in Docker and checks the regenerated `baseline/` against the committed one |
+| `.github/workflows/reproduce.yml`, `.github/check_baseline.py` | CI: on every push, runs `reproduce_min.sh`, installs the package with pip on Python 3.12 to 3.14 and checks its numbers, and builds the Docker image; on release tags and on demand, runs the full reproduction in Docker and checks the regenerated `baseline/` against the committed one |
 | `baseline/` | The baseline economy's figures (`consumption-functions`, `wealth-lorenz`, `capital-supply-demand`, each as PNG and SVG) and `numbers.json`; written by the HARK notebook |
 | `CITATION.cff`, `REMARK.md` | Citation and REMARK metadata |
 
@@ -150,10 +159,10 @@ Across the 24 cells of Table II, the interest rate compared with the converged s
 | Solution | Largest gap | Mean gap |
 |---|---|---|
 | Aiyagari (1994), as published | 0.26 pp | 0.071 pp |
-| HARK, version 1.1's settings (the rule on 48 points, the population simulated) | 0.12 pp | 0.037 pp |
+| HARK, version 1.1's settings (the rule on 48 points, the population simulated) | 0.048 pp | 0.016 pp |
 | DolARK as released, on the first DolARK notebook's grid (75 points to 300) | 1.17 pp, and no steady state in one cell | 0.54 pp |
 | DolARK as released, on 400 points to 150 | 0.027 pp | 0.016 pp |
-| HARK, medium level (the default) | 0.00003 pp | 0.00001 pp |
+| HARK, medium level (the default) | 0.00002 pp | 0.00001 pp |
 | dolo, medium level (the default) | 0.00052 pp | 0.00020 pp |
 | HARK, high level | 0.00003 pp | 0.00001 pp |
 | dolo, high level | 0.00010 pp | 0.00004 pp |
@@ -180,7 +189,7 @@ The labor endowment is normalized to a mean of one, as Aiyagari's is: labor supp
 
 ### Using the Model in Another Program: the `aiyagari1994qje` Package
 
-The HARK computation is a package that installs with pip or uv on Python 3.11 to 3.14. Pin a commit, so that your results do not change when this repository does:
+The HARK computation is a package that installs with pip or uv on Python 3.12 to 3.14, and needs git. Pin a commit, so that your results do not change when this repository does:
 
 ```bash
 pip install "aiyagari1994qje @ git+https://github.com/econ-ark/Aiyagari1994QJE@<commit>"
@@ -196,12 +205,12 @@ eq.diagnostics()                        # Euler equation errors, market residual
 plot_capital_market(eq, ax)             # draws on a matplotlib Axes; solves at 48 interest rates, about ten minutes
 
 solve_equilibrium(Calibration(), settings=LEVELS["high"])       # converged further; about two minutes
-solve_equilibrium(Calibration(), settings=LEVELS["original"])   # version 1.1's settings, number for number
+solve_equilibrium(Calibration(), settings=LEVELS["original"])   # version 1.1's settings
 ```
 
 `Calibration` takes any of the paper's parameters, for example `Calibration(income_standard_deviation=0.4, income_persistence=0.9, relative_risk_aversion=5)`; `Settings` takes the method's choices: the grid of HARK's rule and whether it is interpolated cubically (`cubic_interpolation`), how the population is computed (`"histogram"` or `"simulation"`), the population's grid and its units (`histogram_units`), and the simulation's seed. The steps of the computation are public too, for showing them one at a time: `tauchen_chain`, `make_households` (a HARK `MarkovConsumerType`), `solve_households`, `stationary_population`, `simulate`, `capital_supply` and `capital_demand`; `aiyagari1994qje.population` computes a stationary population from any toolkit's rule, and `eq.rule()` writes a linearly interpolated HARK rule out as data (`cubic_interpolation=False`, as in `LEVELS["original"]` and `LEVELS_2_0`), which `aiyagari1994qje.evaluate_rule` evaluates without HARK. The plotting functions only draw on the Axes they are given; they set no styles and neither save nor show a figure. `table_ii()` recomputes all of Table II, in about 50 minutes at the medium level. These times are for one core of a 2012 Intel Xeon (E5-2630); a recent machine is faster.
 
-The package's dependencies are ranges (`econ-ark>=0.17`, `numpy>=2`, and current `scipy`, `matplotlib` and `sympy`), so it fits into other projects' environments. With econ-ark 0.17.2 it returns exactly the notebook's numbers: CI installs it with pip on Python 3.11 to 3.14 and checks every number against `baseline/numbers.json`.
+The package's dependencies are ranges (`numpy>=2`, and current `scipy` and `matplotlib`), so it fits into other projects' environments, with one exception: HARK. Its Markov solver's fix for a binding borrowing limit (econ-ark/HARK#1858) is in no release yet, so the package requires HARK's main branch at a pinned commit, which pip installs from GitHub. With that commit it returns exactly the notebook's numbers: CI installs it with pip on Python 3.12 to 3.14 and checks every number against `baseline/numbers.json`.
 
 The saving rate comes two ways. `saving_rate_from_capital` is δK/Y = δα/(r + δ), gross investment over output in a steady state, which is how Aiyagari computes it: at his interest rates it gives his Table II saving rates exactly. `saving_rate` is 1 − C/Y in the population. In a stationary equilibrium the two are equal, since C + δK = Y, and they are at the medium level; with the original settings' simulation they differ by 0.05 percentage points, because its population had not settled.
 
@@ -286,7 +295,7 @@ If you use this implementation, please cite:
   author = {Edwards, Adam},
   title = {Aiyagari (1994QJE): Uninsured Idiosyncratic Risk and Aggregate Saving - Computational Implementation},
   url = {https://github.com/econ-ark/Aiyagari1994QJE},
-  version = {2.1.0},
+  version = {2.2.0},
   year = {2024}
 }
 ```
