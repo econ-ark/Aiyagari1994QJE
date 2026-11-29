@@ -11,15 +11,17 @@
    0.005,
    0.01
   ],
+  "cubic_interpolation": true,
   "population": "histogram",
-  "histogram_points": 2000,
+  "histogram_points": 4000,
   "histogram_max": 300.0,
   "histogram_curvature": 3.0,
+  "histogram_units": "levels",
   "seed": 0
  },
  "units": "Rates and shares are fractions; capital, the wage and labor supply are levels for a population of mass one",
  "provenance": {
-  "commit": "e7dc58ab8cbb28308ea43b7c80ce891342ec7f23",
+  "commit": "b8644e7b6839ec0bc5d06e30b88d008c9f83d775",
   "dirty": false,
   "python": "3.14.7",
   "packages": {
@@ -31,434 +33,434 @@
    "system": "Linux",
    "machine": "x86_64",
    "processor": "x86_64",
-   "cpus": 32
+   "cpus": 24
   },
   "threads_per_process": 1,
-  "started": "2026-11-24T14:55:18-0500",
-  "processes": 12,
-  "wall_seconds": 165.1
+  "started": "2026-11-28T23:51:27-0500",
+  "processes": 10,
+  "wall_seconds": 446.7
  },
  "cells": [
   {
-   "interest_rate": 0.04144888043055728,
-   "wage": 1.1793121640805937,
-   "capital": 5.581316025126728,
-   "labor_supply": 1.021830413017594,
-   "capital_relative_to_complete_markets": 1.0028033405709782,
-   "saving_rate": 0.23713680931108394,
-   "saving_rate_from_capital": 0.23713680931350722,
-   "gini": 0.40042112930798734,
+   "interest_rate": 0.04145063978336938,
+   "wage": 1.1793025544694602,
+   "capital": 5.461953004712842,
+   "labor_supply": 1.0000000000000002,
+   "capital_relative_to_complete_markets": 1.0027806425934778,
+   "saving_rate": 0.2371333741110352,
+   "saving_rate_from_capital": 0.2371333741128935,
+   "gini": 0.4013893185200419,
    "share_of_richest": {
-    "1_percent": 0.040073770913567563,
-    "5_percent": 0.1547879263434203,
-    "10_percent": 0.26685739039675316,
-    "20_percent": 0.44296418280802186,
-    "30_percent": 0.5803740009104593
+    "1_percent": 0.04002355553150605,
+    "5_percent": 0.15483162225689895,
+    "10_percent": 0.26710532444556645,
+    "20_percent": 0.44355087953936834,
+    "30_percent": 0.5811583444760839
    },
-   "share_at_borrowing_constraint": 0.0012950682304414343,
-   "average_marginal_propensity_to_consume": 0.04858693547279516,
+   "share_at_borrowing_constraint": 0.001333517284645242,
+   "average_marginal_propensity_to_consume": 0.04866734519621999,
    "chain": {
-    "mean_labor_endowment": 1.021830413017594,
+    "mean_labor_endowment": 1.0000000000000002,
     "standard_deviation_of_log_endowment": 0.20784753434408446,
-    "autocorrelation_of_log_endowment": -1.1145273759927931e-33
+    "autocorrelation_of_log_endowment": -5.5726368799639656e-33
    },
    "diagnostics": {
     "euler_equation_error": {
-     "mean_absolute": 5.631312266502368e-06,
-     "largest_absolute": 0.0009079994944374281
+     "mean_absolute": 5.962464774501737e-07,
+     "largest_absolute": 0.0005422065391370579
     },
-    "market_clearing_residual": -1.5987211554602254e-11,
-    "goods_market_residual": -2.423283795849329e-12,
+    "market_clearing_residual": -1.2244982805498239e-11,
+    "goods_market_residual": -1.8583190541932026e-12,
     "share_beyond_the_rule_s_grid": 0.0,
-    "share_beyond_the_population_s_grid": 3.226279663254959e-16
+    "share_beyond_the_population_s_grid": 3.7890218010572736e-147
    },
    "error": null,
    "sigma": 0.2,
    "rho": 0.0,
    "mu": 1,
-   "seconds": 40.8
+   "seconds": 114.6
   },
   {
-   "interest_rate": 0.04087571517313493,
-   "wage": 1.1824544262450527,
-   "capital": 5.622723222942435,
-   "labor_supply": 1.021830413017594,
-   "capital_relative_to_complete_markets": 1.0102430333076622,
-   "saving_rate": 0.2382612583408139,
-   "saving_rate_from_capital": 0.2382612583408392,
-   "gini": 0.38441213573658106,
+   "interest_rate": 0.0408816685339064,
+   "wage": 1.1824216685472257,
+   "capital": 5.502175777556012,
+   "labor_supply": 1.0000000000000002,
+   "capital_relative_to_complete_markets": 1.010165293827892,
+   "saving_rate": 0.23824952409488953,
+   "saving_rate_from_capital": 0.23824952409489464,
+   "gini": 0.38542677685084625,
    "share_of_richest": {
-    "1_percent": 0.03796982264421178,
-    "5_percent": 0.14829685572633888,
-    "10_percent": 0.2573409415680942,
-    "20_percent": 0.4306505155069129,
-    "30_percent": 0.567511055212176
+    "1_percent": 0.03793482246369562,
+    "5_percent": 0.14838038334099612,
+    "10_percent": 0.257629898539981,
+    "20_percent": 0.43127715824574375,
+    "30_percent": 0.5683285089024375
    },
-   "share_at_borrowing_constraint": 0.0007819725485405304,
-   "average_marginal_propensity_to_consume": 0.04725176076766977,
+   "share_at_borrowing_constraint": 0.0007960414277978738,
+   "average_marginal_propensity_to_consume": 0.04731300369361677,
    "chain": {
-    "mean_labor_endowment": 1.021830413017594,
+    "mean_labor_endowment": 1.0000000000000002,
     "standard_deviation_of_log_endowment": 0.20784753434408446,
-    "autocorrelation_of_log_endowment": -1.1145273759927931e-33
+    "autocorrelation_of_log_endowment": -5.5726368799639656e-33
    },
    "diagnostics": {
     "euler_equation_error": {
-     "mean_absolute": 5.322769200852676e-06,
-     "largest_absolute": 0.0006777734920422329
+     "mean_absolute": 1.3622406643294982e-07,
+     "largest_absolute": 0.0003981396749184185
     },
-    "market_clearing_residual": -1.8485213360008856e-13,
-    "goods_market_residual": -2.528532938583794e-14,
+    "market_clearing_residual": -3.11972669919669e-14,
+    "goods_market_residual": -5.10702591327572e-15,
     "share_beyond_the_rule_s_grid": 0.0,
-    "share_beyond_the_population_s_grid": 2.023597382035093e-16
+    "share_beyond_the_population_s_grid": 1.833077185998479e-173
    },
    "error": null,
    "sigma": 0.2,
    "rho": 0.0,
    "mu": 3,
-   "seconds": 57.7
+   "seconds": 125.0
   },
   {
-   "interest_rate": 0.040130715766632186,
-   "wage": 1.186573703134673,
-   "capital": 5.677302118733138,
-   "labor_supply": 1.021830413017594,
-   "capital_relative_to_complete_markets": 1.0200493045843992,
-   "saving_rate": 0.2397388529337594,
-   "saving_rate_from_capital": 0.23973885293372704,
-   "gini": 0.3693591057337693,
+   "interest_rate": 0.040141937112486925,
+   "wage": 1.1865113617509497,
+   "capital": 5.555201264651009,
+   "labor_supply": 1.0000000000000002,
+   "capital_relative_to_complete_markets": 1.019900443869841,
+   "saving_rate": 0.23971646114741552,
+   "saving_rate_from_capital": 0.2397164611474096,
+   "gini": 0.3704628117940444,
    "share_of_richest": {
-    "1_percent": 0.036217448575213584,
-    "5_percent": 0.14271152671133158,
-    "10_percent": 0.2489759939432583,
-    "20_percent": 0.4195195838054707,
-    "30_percent": 0.555624907623824
+    "1_percent": 0.03620015830670753,
+    "5_percent": 0.14284547246502588,
+    "10_percent": 0.24932890043231792,
+    "20_percent": 0.42021515646494434,
+    "30_percent": 0.5565076081304412
    },
-   "share_at_borrowing_constraint": 0.00041049006614473006,
-   "average_marginal_propensity_to_consume": 0.04592162726552965,
+   "share_at_borrowing_constraint": 0.0004261565815210454,
+   "average_marginal_propensity_to_consume": 0.04598275323533372,
    "chain": {
-    "mean_labor_endowment": 1.021830413017594,
+    "mean_labor_endowment": 1.0000000000000002,
     "standard_deviation_of_log_endowment": 0.20784753434408446,
-    "autocorrelation_of_log_endowment": -1.1145273759927931e-33
+    "autocorrelation_of_log_endowment": -5.5726368799639656e-33
    },
    "diagnostics": {
     "euler_equation_error": {
-     "mean_absolute": 5.515667924230009e-06,
-     "largest_absolute": 0.0009051078096629084
+     "mean_absolute": 1.4064995315200704e-07,
+     "largest_absolute": 0.0004887507785564793
     },
-    "market_clearing_residual": 1.936228954946273e-13,
-    "goods_market_residual": 3.236300116782331e-14,
+    "market_clearing_residual": 3.930189507173054e-14,
+    "goods_market_residual": 5.9119376061289586e-15,
     "share_beyond_the_rule_s_grid": 0.0,
-    "share_beyond_the_population_s_grid": 5.148553625706287e-16
+    "share_beyond_the_population_s_grid": 2.060060043134712e-197
    },
    "error": null,
    "sigma": 0.2,
    "rho": 0.0,
    "mu": 5,
-   "seconds": 93.9
+   "seconds": 131.7
   },
   {
-   "interest_rate": 0.04126947757771737,
-   "wage": 1.1802932085111437,
-   "capital": 5.5950864934746,
-   "labor_supply": 1.021988187979085,
-   "capital_relative_to_complete_markets": 1.0051223059146261,
-   "saving_rate": 0.23748762322763528,
-   "saving_rate_from_capital": 0.2374876232277251,
-   "gini": 0.400542305350003,
+   "interest_rate": 0.04127236586445715,
+   "wage": 1.180277396280016,
+   "capital": 5.474503863060927,
+   "labor_supply": 0.9999999999999999,
+   "capital_relative_to_complete_markets": 1.0050849022215878,
+   "saving_rate": 0.2374819670970424,
+   "saving_rate_from_capital": 0.23748196709701352,
+   "gini": 0.4014604474612907,
    "share_of_richest": {
-    "1_percent": 0.03972874998998632,
-    "5_percent": 0.15368786867438744,
-    "10_percent": 0.2652899015593084,
-    "20_percent": 0.441201421009321,
-    "30_percent": 0.5789932596997759
+    "1_percent": 0.0397596912925573,
+    "5_percent": 0.1539197461162899,
+    "10_percent": 0.26573009121509916,
+    "20_percent": 0.44189217419148064,
+    "30_percent": 0.5797770556245145
    },
-   "share_at_borrowing_constraint": 0.002580671151598757,
-   "average_marginal_propensity_to_consume": 0.0525367667406299,
+   "share_at_borrowing_constraint": 0.00262549622410804,
+   "average_marginal_propensity_to_consume": 0.052612416670362795,
    "chain": {
-    "mean_labor_endowment": 1.021988187979085,
-    "standard_deviation_of_log_endowment": 0.20859017765202195,
-    "autocorrelation_of_log_endowment": 0.29945127665618615
+    "mean_labor_endowment": 0.9999999999999999,
+    "standard_deviation_of_log_endowment": 0.20859017765202204,
+    "autocorrelation_of_log_endowment": 0.2994512766561861
    },
    "diagnostics": {
     "euler_equation_error": {
-     "mean_absolute": 7.044820073007782e-06,
-     "largest_absolute": 0.0012925365404523603
+     "mean_absolute": 2.9801558893886074e-07,
+     "largest_absolute": 0.00039042955133816726
     },
-    "market_clearing_residual": -5.964118088286341e-13,
-    "goods_market_residual": -8.981704269217516e-14,
+    "market_clearing_residual": 1.9095836023552692e-13,
+    "goods_market_residual": 2.886579864025407e-14,
     "share_beyond_the_rule_s_grid": 0.0,
-    "share_beyond_the_population_s_grid": 6.703566050288184e-16
+    "share_beyond_the_population_s_grid": 1.8631216689751444e-146
    },
    "error": null,
    "sigma": 0.2,
    "rho": 0.3,
    "mu": 1,
-   "seconds": 79.2
+   "seconds": 110.5
   },
   {
-   "interest_rate": 0.04022631128664744,
-   "wage": 1.1860429032442048,
-   "capital": 5.671125782087627,
-   "labor_supply": 1.021988187979085,
-   "capital_relative_to_complete_markets": 1.018782288687005,
-   "saving_rate": 0.23954822947912002,
-   "saving_rate_from_capital": 0.23954822943319048,
-   "gini": 0.3806542035596353,
+   "interest_rate": 0.04023670678393887,
+   "wage": 1.1859852213734703,
+   "capital": 5.548361268920664,
+   "labor_supply": 0.9999999999999999,
+   "capital_relative_to_complete_markets": 1.0186446631430768,
+   "saving_rate": 0.23952751840025688,
+   "saving_rate_from_capital": 0.2395275184287323,
+   "gini": 0.38162754774085106,
    "share_of_richest": {
-    "1_percent": 0.03738011096502991,
-    "5_percent": 0.1462324581401696,
-    "10_percent": 0.2541462412318666,
-    "20_percent": 0.4264107935084287,
-    "30_percent": 0.563232861392339
+    "1_percent": 0.03742707009041779,
+    "5_percent": 0.14650009148997434,
+    "10_percent": 0.2546275013775239,
+    "20_percent": 0.42714115451373214,
+    "30_percent": 0.564049846240307
    },
-   "share_at_borrowing_constraint": 0.0013735824184984884,
-   "average_marginal_propensity_to_consume": 0.0500662423295817,
+   "share_at_borrowing_constraint": 0.001389277530105727,
+   "average_marginal_propensity_to_consume": 0.050118318434078636,
    "chain": {
-    "mean_labor_endowment": 1.021988187979085,
-    "standard_deviation_of_log_endowment": 0.20859017765202195,
-    "autocorrelation_of_log_endowment": 0.29945127665618615
+    "mean_labor_endowment": 0.9999999999999999,
+    "standard_deviation_of_log_endowment": 0.20859017765202204,
+    "autocorrelation_of_log_endowment": 0.2994512766561861
    },
    "diagnostics": {
     "euler_equation_error": {
-     "mean_absolute": 7.2915091761151895e-06,
-     "largest_absolute": 0.0010684117571622131
+     "mean_absolute": 3.1723770060878896e-07,
+     "largest_absolute": 0.0005621384305609656
     },
-    "market_clearing_residual": 2.9958346914327194e-10,
-    "goods_market_residual": 4.592953795068411e-11,
+    "market_clearing_residual": -1.8575230242845464e-10,
+    "goods_market_residual": -2.847541646922025e-11,
     "share_beyond_the_rule_s_grid": 0.0,
-    "share_beyond_the_population_s_grid": 1.0292440755560797e-15
+    "share_beyond_the_population_s_grid": 1.0531689380153131e-170
    },
    "error": null,
    "sigma": 0.2,
    "rho": 0.3,
    "mu": 3,
-   "seconds": 88.1
+   "seconds": 126.2
   },
   {
-   "interest_rate": 0.038889397374863854,
-   "wage": 1.1935266547622254,
-   "capital": 5.77108405545657,
-   "labor_supply": 1.021988187979085,
-   "capital_relative_to_complete_markets": 1.0367391675200692,
-   "saving_rate": 0.24224195457178588,
-   "saving_rate_from_capital": 0.24224195458903913,
-   "gini": 0.36183476739664033,
+   "interest_rate": 0.038909800743015754,
+   "wage": 1.193411454049525,
+   "capital": 5.645404657212721,
+   "labor_supply": 0.9999999999999999,
+   "capital_relative_to_complete_markets": 1.03646122641028,
+   "saving_rate": 0.2422003890600154,
+   "saving_rate_from_capital": 0.2422003890347246,
+   "gini": 0.36286481250879354,
    "share_of_richest": {
-    "1_percent": 0.03541144675419161,
-    "5_percent": 0.13977208437507738,
-    "10_percent": 0.2442914249276642,
-    "20_percent": 0.4129711907683057,
-    "30_percent": 0.5486063677652522
+    "1_percent": 0.03547409776624677,
+    "5_percent": 0.1400778919543515,
+    "10_percent": 0.24481693337490873,
+    "20_percent": 0.413744169227072,
+    "30_percent": 0.5494628168398034
    },
-   "share_at_borrowing_constraint": 0.0006259838212258803,
-   "average_marginal_propensity_to_consume": 0.04775547466470724,
+   "share_at_borrowing_constraint": 0.0006406391500839029,
+   "average_marginal_propensity_to_consume": 0.04782272463465264,
    "chain": {
-    "mean_labor_endowment": 1.021988187979085,
-    "standard_deviation_of_log_endowment": 0.20859017765202195,
-    "autocorrelation_of_log_endowment": 0.29945127665618615
+    "mean_labor_endowment": 0.9999999999999999,
+    "standard_deviation_of_log_endowment": 0.20859017765202204,
+    "autocorrelation_of_log_endowment": 0.2994512766561861
    },
    "diagnostics": {
     "euler_equation_error": {
-     "mean_absolute": 7.785851292017228e-06,
-     "largest_absolute": 0.0010093075887747105
+     "mean_absolute": 1.3387512800504799e-07,
+     "largest_absolute": 0.00048132569383940726
     },
-    "market_clearing_residual": -1.1128975518914785e-10,
-    "goods_market_residual": -1.725325438073355e-11,
+    "market_clearing_residual": 1.6315881978812286e-10,
+    "goods_market_residual": 2.529079723423422e-11,
     "share_beyond_the_rule_s_grid": 0.0,
-    "share_beyond_the_population_s_grid": 3.1202518609234683e-16
+    "share_beyond_the_population_s_grid": 2.1741156018455757e-191
    },
    "error": null,
    "sigma": 0.2,
    "rho": 0.3,
    "mu": 5,
-   "seconds": 86.7
+   "seconds": 114.8
   },
   {
-   "interest_rate": 0.040866768383262864,
-   "wage": 1.1825036596908869,
-   "capital": 5.628292742442375,
-   "labor_supply": 1.0227242846146125,
-   "capital_relative_to_complete_markets": 1.0103598796866557,
-   "saving_rate": 0.23827889489585308,
-   "saving_rate_from_capital": 0.23827889489587864,
-   "gini": 0.41603870703989876,
+   "interest_rate": 0.04087185300443252,
+   "wage": 1.1824756787420112,
+   "capital": 5.502873934331012,
+   "labor_supply": 1.0000000000000002,
+   "capital_relative_to_complete_markets": 1.0102934710749063,
+   "saving_rate": 0.23826887140504982,
+   "saving_rate_from_capital": 0.2382688714050232,
+   "gini": 0.4167024848442108,
    "share_of_richest": {
-    "1_percent": 0.040456795927993894,
-    "5_percent": 0.15646578059435645,
-    "10_percent": 0.27006122683195877,
-    "20_percent": 0.4489931720270759,
-    "30_percent": 0.588886924121057
+    "1_percent": 0.04052782675148603,
+    "5_percent": 0.15674125555509177,
+    "10_percent": 0.2704874048102992,
+    "20_percent": 0.44955852045453937,
+    "30_percent": 0.5894619424172044
    },
-   "share_at_borrowing_constraint": 0.006703406502702625,
-   "average_marginal_propensity_to_consume": 0.06074143440792626,
+   "share_at_borrowing_constraint": 0.006777332957927053,
+   "average_marginal_propensity_to_consume": 0.06079324435711993,
    "chain": {
-    "mean_labor_endowment": 1.0227242846146125,
-    "standard_deviation_of_log_endowment": 0.21202085094502623,
-    "autocorrelation_of_log_endowment": 0.5988166090716087
+    "mean_labor_endowment": 1.0000000000000002,
+    "standard_deviation_of_log_endowment": 0.21202085094502626,
+    "autocorrelation_of_log_endowment": 0.5988166090716088
    },
    "diagnostics": {
     "euler_equation_error": {
-     "mean_absolute": 1.0529750090407898e-05,
-     "largest_absolute": 0.0015740714413554624
+     "mean_absolute": 5.983972608565372e-07,
+     "largest_absolute": 0.0005249887926142005
     },
-    "market_clearing_residual": -1.6975310046518644e-13,
-    "goods_market_residual": -2.556288514199423e-14,
+    "market_clearing_residual": 1.7319479184152442e-13,
+    "goods_market_residual": 2.6617597015388128e-14,
     "share_beyond_the_rule_s_grid": 0.0,
-    "share_beyond_the_population_s_grid": 5.538314435030724e-16
+    "share_beyond_the_population_s_grid": 9.000105785645608e-136
    },
    "error": null,
    "sigma": 0.2,
    "rho": 0.6,
    "mu": 1,
-   "seconds": 81.4
+   "seconds": 108.2
   },
   {
-   "interest_rate": 0.0387657908475858,
-   "wage": 1.194225218203227,
-   "capital": 5.784635094180439,
-   "labor_supply": 1.0227242846146125,
-   "capital_relative_to_complete_markets": 1.0384255910702915,
-   "saving_rate": 0.24249407000489787,
-   "saving_rate_from_capital": 0.24249407000505338,
-   "gini": 0.389422980226538,
+   "interest_rate": 0.038784821057687324,
+   "wage": 1.1941175948248195,
+   "capital": 5.654688377757939,
+   "labor_supply": 1.0000000000000002,
+   "capital_relative_to_complete_markets": 1.0381656598328959,
+   "saving_rate": 0.24245522065498004,
+   "saving_rate_from_capital": 0.2424552206549472,
+   "gini": 0.39006060602823944,
    "share_of_richest": {
-    "1_percent": 0.037550319337839366,
-    "5_percent": 0.14698024835558166,
-    "10_percent": 0.2556614604387777,
-    "20_percent": 0.429516669859361,
-    "30_percent": 0.567846838500929
+    "1_percent": 0.03762430696177399,
+    "5_percent": 0.14725516236717118,
+    "10_percent": 0.2560770352079913,
+    "20_percent": 0.4300516479328983,
+    "30_percent": 0.5683889662544239
    },
-   "share_at_borrowing_constraint": 0.00335990404606504,
-   "average_marginal_propensity_to_consume": 0.05515426949059905,
+   "share_at_borrowing_constraint": 0.003392570981153891,
+   "average_marginal_propensity_to_consume": 0.055218696009736515,
    "chain": {
-    "mean_labor_endowment": 1.0227242846146125,
-    "standard_deviation_of_log_endowment": 0.21202085094502623,
-    "autocorrelation_of_log_endowment": 0.5988166090716087
+    "mean_labor_endowment": 1.0000000000000002,
+    "standard_deviation_of_log_endowment": 0.21202085094502626,
+    "autocorrelation_of_log_endowment": 0.5988166090716088
    },
    "diagnostics": {
     "euler_equation_error": {
-     "mean_absolute": 1.066663640883997e-05,
-     "largest_absolute": 0.0017378702758152897
+     "mean_absolute": 3.776931509131272e-07,
+     "largest_absolute": 0.0006666944519857498
     },
-    "market_clearing_residual": -1.004196725773454e-12,
-    "goods_market_residual": -1.555144901743688e-13,
+    "market_clearing_residual": 2.0827783941967937e-13,
+    "goods_market_residual": 3.2834845953289005e-14,
     "share_beyond_the_rule_s_grid": 0.0,
-    "share_beyond_the_population_s_grid": 8.090122643821621e-16
+    "share_beyond_the_population_s_grid": 1.3666961105721977e-156
    },
    "error": null,
    "sigma": 0.2,
    "rho": 0.6,
    "mu": 3,
-   "seconds": 89.2
+   "seconds": 247.4
   },
   {
-   "interest_rate": 0.036139032370443136,
-   "wage": 1.2093441031496464,
-   "capital": 5.990358074242327,
-   "labor_supply": 1.0227242846146125,
-   "capital_relative_to_complete_markets": 1.0753558388196136,
-   "saving_rate": 0.24797864604324316,
-   "saving_rate_from_capital": 0.24797864604328726,
-   "gini": 0.3644025439924832,
+   "interest_rate": 0.0361766736326945,
+   "wage": 1.2091236844462707,
+   "capital": 5.854291151865311,
+   "labor_supply": 1.0000000000000002,
+   "capital_relative_to_complete_markets": 1.074811489247782,
+   "saving_rate": 0.24789830091925713,
+   "saving_rate_from_capital": 0.24789830091929133,
+   "gini": 0.3649908250445667,
    "share_of_richest": {
-    "1_percent": 0.035114245493771734,
-    "5_percent": 0.13879958539860604,
-    "10_percent": 0.24302260757725835,
-    "20_percent": 0.41200197925353776,
-    "30_percent": 0.5485530362085982
+    "1_percent": 0.03518918305086438,
+    "5_percent": 0.13906421866163055,
+    "10_percent": 0.24341020020122184,
+    "20_percent": 0.4124875872356607,
+    "30_percent": 0.5490430631962884
    },
-   "share_at_borrowing_constraint": 0.0008719641665370266,
-   "average_marginal_propensity_to_consume": 0.05010317186405564,
+   "share_at_borrowing_constraint": 0.0008825090287593971,
+   "average_marginal_propensity_to_consume": 0.05016659087823261,
    "chain": {
-    "mean_labor_endowment": 1.0227242846146125,
-    "standard_deviation_of_log_endowment": 0.21202085094502623,
-    "autocorrelation_of_log_endowment": 0.5988166090716087
+    "mean_labor_endowment": 1.0000000000000002,
+    "standard_deviation_of_log_endowment": 0.21202085094502626,
+    "autocorrelation_of_log_endowment": 0.5988166090716088
    },
    "diagnostics": {
     "euler_equation_error": {
-     "mean_absolute": 1.1230963307981392e-05,
-     "largest_absolute": 0.0016951379077714268
+     "mean_absolute": 1.5678149834103935e-07,
+     "largest_absolute": 0.0006767461750587511
     },
-    "market_clearing_residual": -2.80109269112927e-13,
-    "goods_market_residual": -4.4103609653234344e-14,
+    "market_clearing_residual": -2.1882495815361835e-13,
+    "goods_market_residual": -3.419486915845482e-14,
     "share_beyond_the_rule_s_grid": 0.0,
-    "share_beyond_the_population_s_grid": 2.5199508157337573e-16
+    "share_beyond_the_population_s_grid": 3.542187373285654e-172
    },
    "error": null,
    "sigma": 0.2,
    "rho": 0.6,
    "mu": 5,
-   "seconds": 89.4
+   "seconds": 118.9
   },
   {
-   "interest_rate": 0.03952744964955879,
-   "wage": 1.1899386633621896,
-   "capital": 5.755404090955462,
-   "labor_supply": 1.0277710292518263,
-   "capital_relative_to_complete_markets": 1.0281049076756443,
-   "saving_rate": 0.24094883714530302,
-   "saving_rate_from_capital": 0.24094883714526164,
-   "gini": 0.5207392555525893,
+   "interest_rate": 0.03953512587013197,
+   "wage": 1.1898956795325963,
+   "capital": 5.5993275187099325,
+   "labor_supply": 1.0000000000000002,
+   "capital_relative_to_complete_markets": 1.028001750007457,
+   "saving_rate": 0.2409333640665361,
+   "saving_rate_from_capital": 0.24093336406647148,
+   "gini": 0.5209896733674539,
    "share_of_richest": {
-    "1_percent": 0.049948194882111,
-    "5_percent": 0.1898591561858045,
-    "10_percent": 0.32309205178404043,
-    "20_percent": 0.5247794944491646,
-    "30_percent": 0.6736328436357815
+    "1_percent": 0.04997419591974406,
+    "5_percent": 0.18995005270710652,
+    "10_percent": 0.3232301675709417,
+    "20_percent": 0.5249691226643795,
+    "30_percent": 0.6738296741471559
    },
-   "share_at_borrowing_constraint": 0.05015739769897743,
-   "average_marginal_propensity_to_consume": 0.10840489046875004,
+   "share_at_borrowing_constraint": 0.051175741418540144,
+   "average_marginal_propensity_to_consume": 0.10918395402648469,
    "chain": {
-    "mean_labor_endowment": 1.0277710292518263,
+    "mean_labor_endowment": 1.0000000000000002,
     "standard_deviation_of_log_endowment": 0.23415782069314617,
-    "autocorrelation_of_log_endowment": 0.9016256238283402
+    "autocorrelation_of_log_endowment": 0.9016256238283401
    },
    "diagnostics": {
     "euler_equation_error": {
-     "mean_absolute": 2.2578261176262088e-05,
-     "largest_absolute": 0.0024989578650496114
+     "mean_absolute": 3.860310340124911e-06,
+     "largest_absolute": 0.001076672508390386
     },
-    "market_clearing_residual": 2.517985819849855e-13,
-    "goods_market_residual": 4.138356324290271e-14,
+    "market_clearing_residual": 4.156675004196586e-13,
+    "goods_market_residual": 6.461498003318411e-14,
     "share_beyond_the_rule_s_grid": 0.0,
-    "share_beyond_the_population_s_grid": 0.0
+    "share_beyond_the_population_s_grid": 4.131766813626911e-231
    },
    "error": null,
    "sigma": 0.2,
    "rho": 0.9,
    "mu": 1,
-   "seconds": 91.1
+   "seconds": 228.1
   },
   {
-   "interest_rate": 0.033697571184521546,
-   "wage": 1.2238835224596396,
-   "capital": 6.223114602472175,
-   "labor_supply": 1.0277710292518263,
-   "capital_relative_to_complete_markets": 1.1116534239331695,
-   "saving_rate": 0.25330356400434906,
-   "saving_rate_from_capital": 0.2533035640071856,
-   "gini": 0.4769455936713778,
+   "interest_rate": 0.03372773764514925,
+   "wage": 1.2237009035376674,
+   "capital": 6.0524527480503965,
+   "labor_supply": 1.0000000000000002,
+   "capital_relative_to_complete_markets": 1.1111927273485804,
+   "saving_rate": 0.2532363748374339,
+   "saving_rate_from_capital": 0.25323637483989275,
+   "gini": 0.47705788332308363,
    "share_of_richest": {
-    "1_percent": 0.04492013361106406,
-    "5_percent": 0.1730883620568484,
-    "10_percent": 0.2973724895688885,
-    "20_percent": 0.48980828387803077,
-    "30_percent": 0.6361391617694974
+    "1_percent": 0.044922547575209526,
+    "5_percent": 0.1731066146755238,
+    "10_percent": 0.29740529690313955,
+    "20_percent": 0.48986463133477,
+    "30_percent": 0.6362009327625895
    },
-   "share_at_borrowing_constraint": 0.015493607727438855,
-   "average_marginal_propensity_to_consume": 0.0734060107144079,
+   "share_at_borrowing_constraint": 0.0157125166679963,
+   "average_marginal_propensity_to_consume": 0.07391644056347477,
    "chain": {
-    "mean_labor_endowment": 1.0277710292518263,
+    "mean_labor_endowment": 1.0000000000000002,
     "standard_deviation_of_log_endowment": 0.23415782069314617,
-    "autocorrelation_of_log_endowment": 0.9016256238283402
+    "autocorrelation_of_log_endowment": 0.9016256238283401
    },
    "diagnostics": {
     "euler_equation_error": {
-     "mean_absolute": 3.329829121230092e-05,
-     "largest_absolute": 0.0023943871531191263
+     "mean_absolute": 3.438522928946733e-06,
+     "largest_absolute": 0.001005691488624727
     },
-    "market_clearing_residual": -1.7513657191159382e-11,
-    "goods_market_residual": -2.8365643167660437e-12,
+    "market_clearing_residual": -1.517630465741604e-11,
+    "goods_market_residual": -2.4588664437885654e-12,
     "share_beyond_the_rule_s_grid": 0.0,
     "share_beyond_the_population_s_grid": 0.0
    },
@@ -466,38 +468,38 @@
    "sigma": 0.2,
    "rho": 0.9,
    "mu": 3,
-   "seconds": 80.5
+   "seconds": 104.2
   },
   {
-   "interest_rate": 0.026704959236546255,
-   "wage": 1.2683709620720678,
-   "capital": 6.87195940001302,
-   "labor_supply": 1.0277710292518263,
-   "capital_relative_to_complete_markets": 1.2275584950853167,
-   "saving_rate": 0.26990310671649254,
-   "saving_rate_from_capital": 0.26990310671648754,
-   "gini": 0.43637548022509465,
+   "interest_rate": 0.026761934561724265,
+   "wage": 1.267990168240444,
+   "capital": 6.6807001255947505,
+   "labor_supply": 1.0000000000000002,
+   "capital_relative_to_complete_markets": 1.2265350432597582,
+   "saving_rate": 0.2697590683255081,
+   "saving_rate_from_capital": 0.26975906832551183,
+   "gini": 0.43630690714593645,
    "share_of_richest": {
-    "1_percent": 0.04087526867593805,
-    "5_percent": 0.15928342893464142,
-    "10_percent": 0.27585654673863735,
-    "20_percent": 0.4597964387878386,
-    "30_percent": 0.6031449455871981
+    "1_percent": 0.040849132529643395,
+    "5_percent": 0.1592183637545319,
+    "10_percent": 0.27577565088170286,
+    "20_percent": 0.4597106628771168,
+    "30_percent": 0.6030617660390681
    },
-   "share_at_borrowing_constraint": 0.007739554722988148,
-   "average_marginal_propensity_to_consume": 0.05648215034950463,
+   "share_at_borrowing_constraint": 0.007917457847827011,
+   "average_marginal_propensity_to_consume": 0.05664598989086524,
    "chain": {
-    "mean_labor_endowment": 1.0277710292518263,
+    "mean_labor_endowment": 1.0000000000000002,
     "standard_deviation_of_log_endowment": 0.23415782069314617,
-    "autocorrelation_of_log_endowment": 0.9016256238283402
+    "autocorrelation_of_log_endowment": 0.9016256238283401
    },
    "diagnostics": {
     "euler_equation_error": {
-     "mean_absolute": 1.6574086553154398e-05,
-     "largest_absolute": 0.0016599592275079456
+     "mean_absolute": 7.868410241986993e-07,
+     "largest_absolute": 0.00044088774859707414
     },
-    "market_clearing_residual": 2.6867397195928788e-14,
-    "goods_market_residual": 4.9960036108132044e-15,
+    "market_clearing_residual": -2.6978419498391304e-14,
+    "goods_market_residual": -3.7192471324942744e-15,
     "share_beyond_the_rule_s_grid": 0.0,
     "share_beyond_the_population_s_grid": 0.0
    },
@@ -505,428 +507,428 @@
    "sigma": 0.2,
    "rho": 0.9,
    "mu": 5,
-   "seconds": 59.5
+   "seconds": 110.7
   },
   {
-   "interest_rate": 0.04058931473323901,
-   "wage": 1.184033296195757,
-   "capital": 6.020981356534155,
-   "labor_supply": 1.0901585557153615,
-   "capital_relative_to_complete_markets": 1.0139944960921456,
-   "saving_rate": 0.23882713044423842,
-   "saving_rate_from_capital": 0.2388271304444325,
-   "gini": 0.37629848165034296,
+   "interest_rate": 0.04059797588171277,
+   "wage": 1.18398546307348,
+   "capital": 5.52241294358094,
+   "labor_supply": 1.0,
+   "capital_relative_to_complete_markets": 1.0138807117989435,
+   "saving_rate": 0.2388099782720916,
+   "saving_rate_from_capital": 0.2388099782723399,
+   "gini": 0.37690080453626507,
    "share_of_richest": {
-    "1_percent": 0.03714465109303855,
-    "5_percent": 0.14475464304967156,
-    "10_percent": 0.25142547806892923,
-    "20_percent": 0.4222303082894031,
-    "30_percent": 0.5586790674435425
+    "1_percent": 0.03723772603959852,
+    "5_percent": 0.14504269741224063,
+    "10_percent": 0.2518372343034748,
+    "20_percent": 0.42274629685947496,
+    "30_percent": 0.559192755104044
    },
-   "share_at_borrowing_constraint": 0.002605400471370629,
-   "average_marginal_propensity_to_consume": 0.06087666223508214,
+   "share_at_borrowing_constraint": 0.0026328399976295815,
+   "average_marginal_propensity_to_consume": 0.06091031665478615,
    "chain": {
-    "mean_labor_endowment": 1.0901585557153615,
+    "mean_labor_endowment": 1.0,
     "standard_deviation_of_log_endowment": 0.4156950686881689,
-    "autocorrelation_of_log_endowment": -1.1145273759927931e-33
+    "autocorrelation_of_log_endowment": -2.4514156639347175e-17
    },
    "diagnostics": {
     "euler_equation_error": {
-     "mean_absolute": 1.4334211739310012e-05,
-     "largest_absolute": 0.0010254320574174525
+     "mean_absolute": 4.871140874046862e-07,
+     "largest_absolute": 0.0003965435935724404
     },
-    "market_clearing_residual": -1.286637463238094e-12,
-    "goods_market_residual": -1.9406698470447736e-13,
+    "market_clearing_residual": -1.6192602814157908e-12,
+    "goods_market_residual": -2.4830137945741626e-13,
     "share_beyond_the_rule_s_grid": 0.0,
-    "share_beyond_the_population_s_grid": 8.24987874892393e-17
+    "share_beyond_the_population_s_grid": 1.4708275006442663e-141
    },
    "error": null,
    "sigma": 0.4,
    "rho": 0.0,
    "mu": 1,
-   "seconds": 44.6
+   "seconds": 197.1
   },
   {
-   "interest_rate": 0.03782034910050869,
-   "wage": 1.199606220161234,
-   "capital": 6.243535682417823,
-   "labor_supply": 1.0901585557153615,
-   "capital_relative_to_complete_markets": 1.0514749080324075,
-   "saving_rate": 0.24443994793654655,
-   "saving_rate_from_capital": 0.24443994793659676,
-   "gini": 0.3478517125255063,
+   "interest_rate": 0.03785255080579142,
+   "wage": 1.1994218345274081,
+   "capital": 5.724736353254331,
+   "labor_supply": 1.0,
+   "capital_relative_to_complete_markets": 1.0510260330034515,
+   "saving_rate": 0.24437315784063485,
+   "saving_rate_from_capital": 0.24437315784076125,
+   "gini": 0.34839437145061136,
    "share_of_richest": {
-    "1_percent": 0.034256938294873085,
-    "5_percent": 0.135239630832921,
-    "10_percent": 0.2368706331958953,
-    "20_percent": 0.40229486607927123,
-    "30_percent": 0.5368676634297137
+    "1_percent": 0.03434401700650902,
+    "5_percent": 0.1354947815140759,
+    "10_percent": 0.23723455328371235,
+    "20_percent": 0.4027503137584566,
+    "30_percent": 0.5373243003908885
    },
-   "share_at_borrowing_constraint": 0.0008032017181719055,
-   "average_marginal_propensity_to_consume": 0.056259664646758266,
+   "share_at_borrowing_constraint": 0.0008064418079235551,
+   "average_marginal_propensity_to_consume": 0.05631597571699707,
    "chain": {
-    "mean_labor_endowment": 1.0901585557153615,
+    "mean_labor_endowment": 1.0,
     "standard_deviation_of_log_endowment": 0.4156950686881689,
-    "autocorrelation_of_log_endowment": -1.1145273759927931e-33
+    "autocorrelation_of_log_endowment": -2.4514156639347175e-17
    },
    "diagnostics": {
     "euler_equation_error": {
-     "mean_absolute": 1.5411199219096113e-05,
-     "largest_absolute": 0.0004894697863144781
+     "mean_absolute": 1.1606082303322697e-07,
+     "largest_absolute": 0.0001983370305298493
     },
-    "market_clearing_residual": -3.340661081097096e-13,
-    "goods_market_residual": -5.0209836288672705e-14,
+    "market_clearing_residual": -8.073541835074138e-13,
+    "goods_market_residual": -1.2639889135357407e-13,
     "share_beyond_the_rule_s_grid": 0.0,
-    "share_beyond_the_population_s_grid": 1.0840405366040008e-16
+    "share_beyond_the_population_s_grid": 7.620089718651742e-157
    },
    "error": null,
    "sigma": 0.4,
    "rho": 0.0,
    "mu": 3,
-   "seconds": 82.0
+   "seconds": 222.4
   },
   {
-   "interest_rate": 0.03445582278381454,
-   "wage": 1.219316123192258,
-   "capital": 6.532668480404563,
-   "labor_supply": 1.0901585557153615,
-   "capital_relative_to_complete_markets": 1.1001678118030047,
-   "saving_rate": 0.2516254682332606,
-   "saving_rate_from_capital": 0.2516254682332568,
-   "gini": 0.32136712415430224,
+   "interest_rate": 0.03451820063533684,
+   "wage": 1.2189424890988785,
+   "capital": 5.987302859407196,
+   "labor_supply": 1.0,
+   "capital_relative_to_complete_markets": 1.0992316124978758,
+   "saving_rate": 0.251488408307325,
+   "saving_rate_from_capital": 0.2514884083073271,
+   "gini": 0.32183541394066506,
    "share_of_richest": {
-    "1_percent": 0.03179377638319669,
-    "5_percent": 0.12695819740475012,
-    "10_percent": 0.22404664703602084,
-    "20_percent": 0.3844148780451021,
-    "30_percent": 0.5170067312252746
+    "1_percent": 0.03186831686965552,
+    "5_percent": 0.12717284709757093,
+    "10_percent": 0.22435297205622196,
+    "20_percent": 0.3848007820045265,
+    "30_percent": 0.5173958047558941
    },
-   "share_at_borrowing_constraint": 0.00011292305640430599,
-   "average_marginal_propensity_to_consume": 0.05204552638661577,
+   "share_at_borrowing_constraint": 0.00011507280435315404,
+   "average_marginal_propensity_to_consume": 0.05212483003959393,
    "chain": {
-    "mean_labor_endowment": 1.0901585557153615,
+    "mean_labor_endowment": 1.0,
     "standard_deviation_of_log_endowment": 0.4156950686881689,
-    "autocorrelation_of_log_endowment": -1.1145273759927931e-33
+    "autocorrelation_of_log_endowment": -2.4514156639347175e-17
    },
    "diagnostics": {
     "euler_equation_error": {
-     "mean_absolute": 1.782464433705198e-05,
-     "largest_absolute": 0.0006152181989580452
+     "mean_absolute": 5.233953004656293e-08,
+     "largest_absolute": 0.00028811216985147325
     },
-    "market_clearing_residual": 8.215650382226158e-15,
-    "goods_market_residual": 3.774758283725532e-15,
+    "market_clearing_residual": -9.769962616701378e-15,
+    "goods_market_residual": -2.1094237467877974e-15,
     "share_beyond_the_rule_s_grid": 0.0,
-    "share_beyond_the_population_s_grid": 1.940416185272932e-17
+    "share_beyond_the_population_s_grid": 9.882578022645246e-167
    },
    "error": null,
    "sigma": 0.4,
    "rho": 0.0,
    "mu": 5,
-   "seconds": 46.3
+   "seconds": 203.5
   },
   {
-   "interest_rate": 0.039746455161204564,
-   "wage": 1.1887140095210238,
-   "capital": 6.091073439646175,
-   "labor_supply": 1.0908287954615805,
-   "capital_relative_to_complete_markets": 1.025168432544664,
-   "saving_rate": 0.24050816333607017,
-   "saving_rate_from_capital": 0.2405081633625729,
-   "gini": 0.3892596430323588,
+   "interest_rate": 0.03975970363703274,
+   "wage": 1.1886400378170443,
+   "capital": 5.582929825031197,
+   "labor_supply": 0.9999999999999998,
+   "capital_relative_to_complete_markets": 1.0249912353087725,
+   "saving_rate": 0.2404815570292892,
+   "saving_rate_from_capital": 0.24048155702929033,
+   "gini": 0.38954710119014735,
    "share_of_richest": {
-    "1_percent": 0.03774048825721876,
-    "5_percent": 0.14706114932357484,
-    "10_percent": 0.2554549622364196,
-    "20_percent": 0.4289387213487932,
-    "30_percent": 0.5672021261012093
+    "1_percent": 0.03779658255358764,
+    "5_percent": 0.147221822773152,
+    "10_percent": 0.25567498836716496,
+    "20_percent": 0.4291922576590306,
+    "30_percent": 0.5674441960008618
    },
-   "share_at_borrowing_constraint": 0.004882702083323647,
-   "average_marginal_propensity_to_consume": 0.06922657290407068,
+   "share_at_borrowing_constraint": 0.004894618773581414,
+   "average_marginal_propensity_to_consume": 0.06925570594605161,
    "chain": {
-    "mean_labor_endowment": 1.0908287954615805,
-    "standard_deviation_of_log_endowment": 0.4171803553040439,
-    "autocorrelation_of_log_endowment": 0.29945127665618615
+    "mean_labor_endowment": 0.9999999999999998,
+    "standard_deviation_of_log_endowment": 0.41718035530404407,
+    "autocorrelation_of_log_endowment": 0.29945127665618604
    },
    "diagnostics": {
     "euler_equation_error": {
-     "mean_absolute": 1.6834940707945746e-05,
-     "largest_absolute": 0.0003833565052566712
+     "mean_absolute": 3.186496923766468e-07,
+     "largest_absolute": 0.0002745963365231585
     },
-    "market_clearing_residual": -1.7218149128694904e-10,
-    "goods_market_residual": -2.6502744443490656e-11,
+    "market_clearing_residual": -1.0325074129013956e-14,
+    "goods_market_residual": -1.1379786002407855e-15,
     "share_beyond_the_rule_s_grid": 0.0,
-    "share_beyond_the_population_s_grid": 2.204356939014607e-17
+    "share_beyond_the_population_s_grid": 3.663915796794034e-121
    },
    "error": null,
    "sigma": 0.4,
    "rho": 0.3,
    "mu": 1,
-   "seconds": 78.7
+   "seconds": 183.6
   },
   {
-   "interest_rate": 0.03488519163525128,
-   "wage": 1.2167506890217978,
-   "capital": 6.498553048001654,
-   "labor_supply": 1.0908287954615805,
-   "capital_relative_to_complete_markets": 1.0937499782329334,
-   "saving_rate": 0.250685049917057,
-   "saving_rate_from_capital": 0.25068504991867924,
-   "gini": 0.3528904485648543,
+   "interest_rate": 0.03493303643998402,
+   "wage": 1.2164657489119468,
+   "capital": 5.953570922319444,
+   "labor_supply": 0.9999999999999998,
+   "capital_relative_to_complete_markets": 1.0930386383877744,
+   "saving_rate": 0.25058069369542857,
+   "saving_rate_from_capital": 0.25058069369844627,
+   "gini": 0.35309405494729373,
    "share_of_richest": {
-    "1_percent": 0.03418028218239133,
-    "5_percent": 0.13523287645334858,
-    "10_percent": 0.23726394508517135,
-    "20_percent": 0.4037886912819637,
-    "30_percent": 0.539461831101593
+    "1_percent": 0.034220944739198234,
+    "5_percent": 0.13534549430332976,
+    "10_percent": 0.2374140241293392,
+    "20_percent": 0.403961229312623,
+    "30_percent": 0.5396271029004354
    },
-   "share_at_borrowing_constraint": 0.0006853722950116538,
-   "average_marginal_propensity_to_consume": 0.060592272478483325,
+   "share_at_borrowing_constraint": 0.0010621868060307967,
+   "average_marginal_propensity_to_consume": 0.06083406541063193,
    "chain": {
-    "mean_labor_endowment": 1.0908287954615805,
-    "standard_deviation_of_log_endowment": 0.4171803553040439,
-    "autocorrelation_of_log_endowment": 0.29945127665618615
+    "mean_labor_endowment": 0.9999999999999998,
+    "standard_deviation_of_log_endowment": 0.41718035530404407,
+    "autocorrelation_of_log_endowment": 0.29945127665618604
    },
    "diagnostics": {
     "euler_equation_error": {
-     "mean_absolute": 2.0730202268117392e-05,
-     "largest_absolute": 0.0009789620094342588
+     "mean_absolute": 1.00265503129743e-07,
+     "largest_absolute": 0.0002649891059909315
     },
-    "market_clearing_residual": -1.0100920100342137e-11,
-    "goods_market_residual": -1.6222578835822787e-12,
+    "market_clearing_residual": -1.8816947999766853e-11,
+    "goods_market_residual": -3.017697203233638e-12,
     "share_beyond_the_rule_s_grid": 0.0,
-    "share_beyond_the_population_s_grid": 6.034987307618269e-16
+    "share_beyond_the_population_s_grid": 1.2245270451709348e-130
    },
    "error": null,
    "sigma": 0.4,
    "rho": 0.3,
    "mu": 3,
-   "seconds": 52.9
+   "seconds": 184.3
   },
   {
-   "interest_rate": 0.02929817753526298,
-   "wage": 1.2513545091524203,
-   "capital": 7.025003792528817,
-   "labor_supply": 1.0908287954615805,
-   "capital_relative_to_complete_markets": 1.1823551625122801,
-   "saving_rate": 0.2634993615579726,
-   "saving_rate_from_capital": 0.26349936155804815,
-   "gini": 0.3205740628879874,
+   "interest_rate": 0.02938392632964204,
+   "wage": 1.2508026199465736,
+   "capital": 6.4321742446841075,
+   "labor_supply": 0.9999999999999998,
+   "capital_relative_to_complete_markets": 1.1809072353409338,
+   "saving_rate": 0.2632927978211197,
+   "saving_rate_from_capital": 0.2632927978212048,
+   "gini": 0.320685165081662,
    "share_of_richest": {
-    "1_percent": 0.031258269258330085,
-    "5_percent": 0.12541659310118314,
-    "10_percent": 0.22201616763969068,
-    "20_percent": 0.382355890507466,
-    "30_percent": 0.515452779132743
+    "1_percent": 0.03128260065654198,
+    "5_percent": 0.1254771927747892,
+    "10_percent": 0.22209103324476742,
+    "20_percent": 0.3824417984947496,
+    "30_percent": 0.515539710281061
    },
-   "share_at_borrowing_constraint": 0.0001283797722589506,
-   "average_marginal_propensity_to_consume": 0.05399739295391493,
+   "share_at_borrowing_constraint": 0.0001283301834046129,
+   "average_marginal_propensity_to_consume": 0.054102998747150674,
    "chain": {
-    "mean_labor_endowment": 1.0908287954615805,
-    "standard_deviation_of_log_endowment": 0.4171803553040439,
-    "autocorrelation_of_log_endowment": 0.29945127665618615
+    "mean_labor_endowment": 0.9999999999999998,
+    "standard_deviation_of_log_endowment": 0.41718035530404407,
+    "autocorrelation_of_log_endowment": 0.29945127665618604
    },
    "diagnostics": {
     "euler_equation_error": {
-     "mean_absolute": 2.4022769938708334e-05,
-     "largest_absolute": 0.0010944551872575925
+     "mean_absolute": 5.368545589097601e-08,
+     "largest_absolute": 0.0005367678308443313
     },
-    "market_clearing_residual": -4.4297898682543746e-13,
-    "goods_market_residual": -7.55506768257419e-14,
+    "market_clearing_residual": -5.079270337660091e-13,
+    "goods_market_residual": -8.509859483751825e-14,
     "share_beyond_the_rule_s_grid": 0.0,
-    "share_beyond_the_population_s_grid": 1.4959864652128537e-16
+    "share_beyond_the_population_s_grid": 1.4011414644279822e-134
    },
    "error": null,
    "sigma": 0.4,
    "rho": 0.3,
    "mu": 5,
-   "seconds": 46.2
+   "seconds": 194.7
   },
   {
-   "interest_rate": 0.03801879916832673,
-   "wage": 1.1984711540895971,
-   "capital": 6.248825669634011,
-   "labor_supply": 1.0939550765354695,
-   "capital_relative_to_complete_markets": 1.0487136085486306,
-   "saving_rate": 0.24402891914634672,
-   "saving_rate_from_capital": 0.24402891914637606,
-   "gini": 0.42760820948659306,
+   "interest_rate": 0.03803685359009701,
+   "wage": 1.198368037010263,
+   "capital": 5.71077591714819,
+   "labor_supply": 1.0,
+   "capital_relative_to_complete_markets": 1.04846298365511,
+   "saving_rate": 0.24399159350699806,
+   "saving_rate_from_capital": 0.2439915935069981,
+   "gini": 0.42766580365845075,
    "share_of_richest": {
-    "1_percent": 0.04101823603799282,
-    "5_percent": 0.15836505453656224,
-    "10_percent": 0.2733596308799303,
-    "20_percent": 0.4546967053795571,
-    "30_percent": 0.5964290295751418
+    "1_percent": 0.041038074268391345,
+    "5_percent": 0.15840871528046663,
+    "10_percent": 0.2734116220009042,
+    "20_percent": 0.4547523716631382,
+    "30_percent": 0.5964763787081548
    },
-   "share_at_borrowing_constraint": 0.01167641318185001,
-   "average_marginal_propensity_to_consume": 0.08364635406158574,
+   "share_at_borrowing_constraint": 0.011704017929722688,
+   "average_marginal_propensity_to_consume": 0.08369024750001901,
    "chain": {
-    "mean_labor_endowment": 1.0939550765354695,
-    "standard_deviation_of_log_endowment": 0.42404170189005247,
-    "autocorrelation_of_log_endowment": 0.5988166090716087
+    "mean_labor_endowment": 1.0,
+    "standard_deviation_of_log_endowment": 0.4240417018900525,
+    "autocorrelation_of_log_endowment": 0.5988166090716088
    },
    "diagnostics": {
     "euler_equation_error": {
-     "mean_absolute": 2.0950353553846838e-05,
-     "largest_absolute": 0.001318328796291457
+     "mean_absolute": 5.388614269275088e-07,
+     "largest_absolute": 0.0006496705452960772
     },
-    "market_clearing_residual": -1.872946242542639e-13,
-    "goods_market_residual": -2.933764342571976e-14,
+    "market_clearing_residual": -4.9960036108132044e-15,
+    "goods_market_residual": -2.7755575615628914e-17,
     "share_beyond_the_rule_s_grid": 0.0,
-    "share_beyond_the_population_s_grid": 3.8813546757399826e-18
+    "share_beyond_the_population_s_grid": 7.950788177144672e-100
    },
    "error": null,
    "sigma": 0.4,
    "rho": 0.6,
    "mu": 1,
-   "seconds": 41.7
+   "seconds": 145.6
   },
   {
-   "interest_rate": 0.029103939067467,
-   "wage": 1.2526071560911587,
-   "capital": 7.064744706518471,
-   "labor_supply": 1.0939550765354695,
-   "capital_relative_to_complete_markets": 1.185645800722387,
-   "saving_rate": 0.263968471219985,
-   "saving_rate_from_capital": 0.2639684712225728,
-   "gini": 0.37810223562475587,
+   "interest_rate": 0.029163364334161557,
+   "wage": 1.2522235518770368,
+   "capital": 6.452492117911082,
+   "labor_supply": 1.0,
+   "capital_relative_to_complete_markets": 1.1846374706529361,
+   "saving_rate": 0.2638247746904926,
+   "saving_rate_from_capital": 0.2638247746912591,
+   "gini": 0.378087714700411,
    "share_of_richest": {
-    "1_percent": 0.03621783284952296,
-    "5_percent": 0.142297207996246,
-    "10_percent": 0.24850735727742723,
-    "20_percent": 0.42011184677981606,
-    "30_percent": 0.558150989003297
+    "1_percent": 0.036219624276713436,
+    "5_percent": 0.1422951886057372,
+    "10_percent": 0.24850074233145125,
+    "20_percent": 0.4200989645167583,
+    "30_percent": 0.5581371651530356
    },
-   "share_at_borrowing_constraint": 0.0015105288668157447,
-   "average_marginal_propensity_to_consume": 0.06530696542340164,
+   "share_at_borrowing_constraint": 0.0015082552167026337,
+   "average_marginal_propensity_to_consume": 0.06537186864421005,
    "chain": {
-    "mean_labor_endowment": 1.0939550765354695,
-    "standard_deviation_of_log_endowment": 0.42404170189005247,
-    "autocorrelation_of_log_endowment": 0.5988166090716087
+    "mean_labor_endowment": 1.0,
+    "standard_deviation_of_log_endowment": 0.4240417018900525,
+    "autocorrelation_of_log_endowment": 0.5988166090716088
    },
    "diagnostics": {
     "euler_equation_error": {
-     "mean_absolute": 2.454671220908943e-05,
-     "largest_absolute": 0.0013878589126432583
+     "mean_absolute": 1.296663989562243e-07,
+     "largest_absolute": 0.0005928704077664548
     },
-    "market_clearing_residual": -1.5312529022537547e-11,
-    "goods_market_residual": -2.587763336947546e-12,
+    "market_clearing_residual": -4.541145237624278e-12,
+    "goods_market_residual": -7.664979762012081e-13,
     "share_beyond_the_rule_s_grid": 0.0,
-    "share_beyond_the_population_s_grid": 1.9533506931100744e-16
+    "share_beyond_the_population_s_grid": 2.918478654204017e-106
    },
    "error": null,
    "sigma": 0.4,
    "rho": 0.6,
    "mu": 3,
-   "seconds": 76.4
+   "seconds": 155.3
   },
   {
-   "interest_rate": 0.01989608962502154,
-   "wage": 1.31629765006498,
-   "capital": 8.108259365637712,
-   "labor_supply": 1.0939550765354695,
-   "capital_relative_to_complete_markets": 1.3607743899317621,
-   "saving_rate": 0.28829957316752286,
-   "saving_rate_from_capital": 0.2882995731675397,
-   "gini": 0.33684611039739465,
+   "interest_rate": 0.01999023834320135,
+   "wage": 1.315600344833176,
+   "capital": 7.400974397407045,
+   "labor_supply": 1.0,
+   "capital_relative_to_complete_markets": 1.3587729252972394,
+   "saving_rate": 0.2880281163161875,
+   "saving_rate_from_capital": 0.2880281163161984,
+   "gini": 0.3367795812721378,
    "share_of_richest": {
-    "1_percent": 0.03252837829071453,
-    "5_percent": 0.1298620337162354,
-    "10_percent": 0.22911286814651888,
-    "20_percent": 0.39269841158368113,
-    "30_percent": 0.5273356815181723
+    "1_percent": 0.03252070141327468,
+    "5_percent": 0.12983252619311048,
+    "10_percent": 0.22906834593582137,
+    "20_percent": 0.39264125011346773,
+    "30_percent": 0.5272808409148623
    },
-   "share_at_borrowing_constraint": 0.00020270730784277847,
-   "average_marginal_propensity_to_consume": 0.05368123672076113,
+   "share_at_borrowing_constraint": 0.00020285127163869758,
+   "average_marginal_propensity_to_consume": 0.053801114099283544,
    "chain": {
-    "mean_labor_endowment": 1.0939550765354695,
-    "standard_deviation_of_log_endowment": 0.42404170189005247,
-    "autocorrelation_of_log_endowment": 0.5988166090716087
+    "mean_labor_endowment": 1.0,
+    "standard_deviation_of_log_endowment": 0.4240417018900525,
+    "autocorrelation_of_log_endowment": 0.5988166090716088
    },
    "diagnostics": {
     "euler_equation_error": {
-     "mean_absolute": 2.9334856950437434e-05,
-     "largest_absolute": 0.0016341779183817184
+     "mean_absolute": 5.962733532369326e-08,
+     "largest_absolute": 0.0009269729201923926
     },
-    "market_clearing_residual": -7.993605777301127e-14,
-    "goods_market_residual": -1.6819878823071122e-14,
+    "market_clearing_residual": -6.17284001691587e-14,
+    "goods_market_residual": -1.0880185641326534e-14,
     "share_beyond_the_rule_s_grid": 0.0,
-    "share_beyond_the_population_s_grid": 8.643545664405797e-17
+    "share_beyond_the_population_s_grid": 2.854629502656194e-106
    },
    "error": null,
    "sigma": 0.4,
    "rho": 0.6,
    "mu": 5,
-   "seconds": 44.9
+   "seconds": 158.7
   },
   {
-   "interest_rate": 0.03394864964127042,
-   "wage": 1.2223658698130506,
-   "capital": 6.731024690309054,
-   "labor_supply": 1.1154924224011535,
-   "capital_relative_to_complete_markets": 1.1078285212107388,
-   "saving_rate": 0.2527454260426957,
-   "saving_rate_from_capital": 0.25274542603766925,
-   "gini": 0.5700950735666948,
+   "interest_rate": 0.03396660405661023,
+   "wage": 1.2222575438971612,
+   "capital": 6.032643282944921,
+   "labor_supply": 1.0,
+   "capital_relative_to_complete_markets": 1.107555832609508,
+   "saving_rate": 0.25270560826956867,
+   "saving_rate_from_capital": 0.25270560826480604,
+   "gini": 0.5700311641703187,
    "share_of_richest": {
-    "1_percent": 0.05933244328556908,
-    "5_percent": 0.21846254698012968,
-    "10_percent": 0.3637794713061322,
-    "20_percent": 0.5734879201447116,
-    "30_percent": 0.719921122819511
+    "1_percent": 0.05931515162846135,
+    "5_percent": 0.21841812798372784,
+    "10_percent": 0.3637107199970493,
+    "20_percent": 0.5734016458557856,
+    "30_percent": 0.7198431963207161
    },
-   "share_at_borrowing_constraint": 0.07045893902642286,
-   "average_marginal_propensity_to_consume": 0.14381920975409337,
+   "share_at_borrowing_constraint": 0.07101366869573064,
+   "average_marginal_propensity_to_consume": 0.1442551210573738,
    "chain": {
-    "mean_labor_endowment": 1.1154924224011535,
+    "mean_labor_endowment": 1.0,
     "standard_deviation_of_log_endowment": 0.46831564138629234,
-    "autocorrelation_of_log_endowment": 0.9016256238283402
+    "autocorrelation_of_log_endowment": 0.9016256238283403
    },
    "diagnostics": {
     "euler_equation_error": {
-     "mean_absolute": 2.419869535467602e-05,
-     "largest_absolute": 0.002240789606359872
+     "mean_absolute": 4.9955923651800184e-06,
+     "largest_absolute": 0.001484266247665289
     },
-    "market_clearing_residual": 3.1070479522554706e-11,
-    "goods_market_residual": 5.026423721687934e-12,
-    "share_beyond_the_rule_s_grid": 4.5158704634624995e-12,
+    "market_clearing_residual": 2.9435787141096625e-11,
+    "goods_market_residual": 4.7626347310369965e-12,
+    "share_beyond_the_rule_s_grid": 0.0,
     "share_beyond_the_population_s_grid": 0.0
    },
    "error": null,
    "sigma": 0.4,
    "rho": 0.9,
    "mu": 1,
-   "seconds": 58.0
+   "seconds": 195.8
   },
   {
-   "interest_rate": 0.015092047115203622,
-   "wage": 1.3532998071413318,
-   "capital": 8.929743294192141,
-   "labor_supply": 1.1154924224011535,
-   "capital_relative_to_complete_markets": 1.4697055446311507,
-   "saving_rate": 0.30286444422747494,
-   "saving_rate_from_capital": 0.3028644442274854,
-   "gini": 0.4877385976799682,
+   "interest_rate": 0.01514997173905841,
+   "wage": 1.3528363293241872,
+   "capital": 7.997589713760074,
+   "labor_supply": 1.0,
+   "capital_relative_to_complete_markets": 1.4683077912686933,
+   "saving_rate": 0.3026800688809641,
+   "saving_rate_from_capital": 0.3026800688809642,
+   "gini": 0.48755671995485395,
    "share_of_richest": {
-    "1_percent": 0.04927132023322156,
-    "5_percent": 0.18532589662621524,
-    "10_percent": 0.31333903418205156,
-    "20_percent": 0.5058704768042621,
-    "30_percent": 0.6485267572874843
+    "1_percent": 0.04922566365232117,
+    "5_percent": 0.18521643524173204,
+    "10_percent": 0.31318335969191446,
+    "20_percent": 0.505684266759146,
+    "30_percent": 0.6483550530000077
    },
-   "share_at_borrowing_constraint": 0.010828292114627703,
-   "average_marginal_propensity_to_consume": 0.07084385949894961,
+   "share_at_borrowing_constraint": 0.010941822571604401,
+   "average_marginal_propensity_to_consume": 0.07098797227523518,
    "chain": {
-    "mean_labor_endowment": 1.1154924224011535,
+    "mean_labor_endowment": 1.0,
     "standard_deviation_of_log_endowment": 0.46831564138629234,
-    "autocorrelation_of_log_endowment": 0.9016256238283402
+    "autocorrelation_of_log_endowment": 0.9016256238283403
    },
    "diagnostics": {
     "euler_equation_error": {
-     "mean_absolute": 2.6087291271495583e-05,
-     "largest_absolute": 0.0027591924377659005
+     "mean_absolute": 1.1665306150453236e-06,
+     "largest_absolute": 0.0012485413291942749
     },
-    "market_clearing_residual": -4.696243394164412e-14,
-    "goods_market_residual": -1.0436096431476471e-14,
+    "market_clearing_residual": -7.771561172376096e-15,
+    "goods_market_residual": -1.1102230246251565e-16,
     "share_beyond_the_rule_s_grid": 0.0,
     "share_beyond_the_population_s_grid": 0.0
    },
@@ -934,38 +936,38 @@
    "sigma": 0.4,
    "rho": 0.9,
    "mu": 3,
-   "seconds": 71.3
+   "seconds": 98.8
   },
   {
-   "interest_rate": -0.0009304050241050188,
-   "wage": 1.5013079312508077,
-   "capital": 11.913775606163911,
-   "labor_supply": 1.1154924224011535,
-   "capital_relative_to_complete_markets": 1.960833754007094,
-   "saving_rate": 0.364236088584736,
-   "saving_rate_from_capital": 0.3642360885847451,
-   "gini": 0.42485809709398503,
+   "interest_rate": -0.0008548991470577194,
+   "wage": 1.5005021081914376,
+   "capital": 10.664367430979222,
+   "labor_supply": 1.0,
+   "capital_relative_to_complete_markets": 1.957911614410262,
+   "saving_rate": 0.3638886006793107,
+   "saving_rate_from_capital": 0.3638886006793096,
+   "gini": 0.42465513744326167,
    "share_of_richest": {
-    "1_percent": 0.042200346918952136,
-    "5_percent": 0.16228337469747212,
-    "10_percent": 0.2783167269350747,
-    "20_percent": 0.4585460378818438,
-    "30_percent": 0.5976313774964954
+    "1_percent": 0.04215955018331252,
+    "5_percent": 0.1621837509674704,
+    "10_percent": 0.27817432800160036,
+    "20_percent": 0.45836222455363784,
+    "30_percent": 0.5974509722345425
    },
-   "share_at_borrowing_constraint": 0.0010809796843058255,
-   "average_marginal_propensity_to_consume": 0.04344268028018574,
+   "share_at_borrowing_constraint": 0.0010869567092888076,
+   "average_marginal_propensity_to_consume": 0.043545502903153656,
    "chain": {
-    "mean_labor_endowment": 1.1154924224011535,
+    "mean_labor_endowment": 1.0,
     "standard_deviation_of_log_endowment": 0.46831564138629234,
-    "autocorrelation_of_log_endowment": 0.9016256238283402
+    "autocorrelation_of_log_endowment": 0.9016256238283403
    },
    "diagnostics": {
     "euler_equation_error": {
-     "mean_absolute": 2.79617486056077e-05,
-     "largest_absolute": 0.0027192891819842746
+     "mean_absolute": 3.386351414861215e-07,
+     "largest_absolute": 0.0018811563650344976
     },
-    "market_clearing_residual": -4.2299497238218464e-14,
-    "goods_market_residual": -9.103828801926284e-15,
+    "market_clearing_residual": -3.3306690738754696e-16,
+    "goods_market_residual": 1.1102230246251565e-15,
     "share_beyond_the_rule_s_grid": 0.0,
     "share_beyond_the_population_s_grid": 0.0
    },
@@ -973,7 +975,7 @@
    "sigma": 0.4,
    "rho": 0.9,
    "mu": 5,
-   "seconds": 69.8
+   "seconds": 94.0
   }
  ]
 }
