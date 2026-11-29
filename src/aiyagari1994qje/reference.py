@@ -2,7 +2,8 @@
 
 The household's rule is solved by the endogenous grid method in plain numpy, on Aiyagari's stated chain (built here
 step for step as docs/model.md states it, not with HARK's make_tauchen_ar1), on a fine grid of end-of-period assets
-in levels, to a relative change of 1e-13 in consumption. The population is the REMARK's stationary histogram
+in levels, to a relative change of 1e-13 in consumption. The labor endowment is normalized to a mean of one, as
+Aiyagari's is (normalize=False gives version 2.0's economy, whose mean endowment is about 1.02). The population is the REMARK's stationary histogram
 (population.py) on a grid of its own. Only numpy and scipy are used, so it runs in every environment of the REMARK.
 
     from aiyagari1994qje.reference import Household, solve_equilibrium
@@ -47,10 +48,12 @@ def prices(r):
 class Household:
     """The household's problem for one cell of Table II, with no borrowing; assets and income in levels."""
 
-    def __init__(self, sigma=0.2, rho=0.6, mu=3, rule_points=4000, rule_top=500.0, curvature=3.0):
+    def __init__(self, sigma=0.2, rho=0.6, mu=3, rule_points=4000, rule_top=500.0, curvature=3.0, normalize=True):
         self.mu = mu
         self.x, self.P = tauchen_chain(7, rho, sigma)
         self.labor = np.exp(self.x)
+        if normalize:  # mean labor endowment one
+            self.labor = self.labor / (np.linalg.matrix_power(self.P.T, 4000)[:, 0] @ self.labor)
         self.a_end = asset_grid(rule_top, rule_points, curvature)  # end-of-period assets; a_end[0] = 0, the limit
         self.knots = None  # in each state, (m, c) at the endogenous points, one for each of a_end
 
@@ -95,10 +98,10 @@ class Household:
         return Population(self.next_assets, self.P, asset_grid(top, points, 3.0))
 
 
-def solve_equilibrium(sigma=0.2, rho=0.6, mu=3, rule_points=4000, population_points=6000, xtol=1e-12):
+def solve_equilibrium(sigma=0.2, rho=0.6, mu=3, rule_points=4000, population_points=6000, xtol=1e-12, normalize=True):
     """The stationary equilibrium, by Brent's method on r. Returns a dict of the interest rate, capital, wage and
     labor supply, with the population (population.Population) and the household (Household) at r*."""
-    hh = Household(sigma, rho, mu, rule_points=rule_points)
+    hh = Household(sigma, rho, mu, rule_points=rule_points, normalize=normalize)
     pi = np.linalg.matrix_power(hh.P.T, 4000)[:, 0]  # the chain's stationary probabilities
     L = float(pi @ hh.labor)
 

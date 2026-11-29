@@ -39,6 +39,11 @@ class Calibration:
 
     The income process is Aiyagari's: the AR(1) he states, represented, as he computed it, by
     Tauchen's seven-state chain; the chain, not the AR(1), is the process the households face.
+    The labor endowment is normalized to a mean of one, as Aiyagari's is, so labor supply L is one
+    (normalize_labor_endowment; version 2.0 and earlier did not normalize it, and L was about 1.02).
+    The normalization scales every household's income, assets and consumption by one number, so it
+    changes capital and the other quantities in levels, and leaves the interest rate, the wage, the
+    saving rate and every share and ratio as they were.
     households, periods and periods_averaged are settings of the simulation, not parameters of
     the economy; they stay here so that code written for version 1.1 still runs.
     """
@@ -51,6 +56,7 @@ class Calibration:
     income_standard_deviation: float = 0.2  # unconditional, of the log labor endowment
     income_states: int = 7  # points in the Tauchen approximation
     tauchen_bound: float = 3.0  # outermost points, in unconditional standard deviations
+    normalize_labor_endowment: bool = True  # divide the endowment by its mean, so that L = 1, as Aiyagari does
     households: int = 1000  # simulated
     periods: int = 1000  # simulated
     periods_averaged: int = 700  # statistics use simulated periods (periods - periods_averaged) to (periods - 2)
@@ -68,15 +74,17 @@ class Settings:
     cubic_interpolation: whether HARK interpolates the consumption rule between the endogenous grid's
         points with cubic splines that match the rule's slopes there (HARK's CubicBool), instead of
         linearly. Linear interpolation of a concave rule understates consumption between the points,
-        so it overstates saving and understates the interest rate: at the medium level's 200 points by
-        0.0018 percentage points at the baseline and 0.0076 at σ = 0.4, ρ = 0.9, μ = 5, measured against
-        the reference solution (reference.py). Cubic interpolation brings that to about 0.00001 at the
-        same points, at about twice the cost of a solve. The default stays linear so that the published
-        numbers stay those of version 2.0.
+        so it overstates saving and understates the interest rate: at 200 points by 0.0018 percentage
+        points at the baseline and 0.0076 at σ = 0.4, ρ = 0.9, μ = 5, measured against the reference
+        solution (reference.py). Cubic interpolation brings that to about 0.00001 at the same points, at
+        about twice the cost of a solve. The default since version 2.1; version 2.0's levels were linear.
     population: "simulation", Calibration.households households simulated for Calibration.periods
         periods; or "histogram", the stationary distribution on a grid of its own (population.py):
-        histogram_points points from 0 to histogram_max, in units of the wage, spaced as
+        histogram_points points from 0 to histogram_max, spaced as
         asset_grid(histogram_max, histogram_points, histogram_curvature).
+    histogram_units: "levels" (since version 2.1), the histogram's grid in levels, as dolo's population is
+        computed, so that both toolkits' populations lie on one grid; or "wage" (version 2.0), in units of
+        the wage, so that the grid in levels moves with the interest rate.
     seed: the simulation's random seed (HARK's default is 0).
     """
 
@@ -85,27 +93,38 @@ class Settings:
     asset_grid_min: float = 0.001
     asset_grid_nesting: int = 3
     asset_grid_extra: tuple = (0.005, 0.01)
-    cubic_interpolation: bool = False
+    cubic_interpolation: bool = True
     population: str = "histogram"
-    histogram_points: int = 2000
+    histogram_points: int = 4000
     histogram_max: float = 300.0
     histogram_curvature: float = 3.0
+    histogram_units: str = "levels"
     seed: int = 0
 
     def __post_init__(self):
         if self.population not in ("simulation", "histogram"):
             raise ValueError(f"population must be 'simulation' or 'histogram', not {self.population!r}")
+        if self.histogram_units not in ("levels", "wage"):
+            raise ValueError(f"histogram_units must be 'levels' or 'wage', not {self.histogram_units!r}")
 
 
-# Settings by name. "original" is the notebook's through version 1.1: a coarse grid for the rule, and a
-# simulation whose 300 periods of burn-in are too few at interest rates near the time-preference rate.
-# low, medium and high refine the rule's grid and compute the population as a histogram; the equilibrium
-# converges as the level rises.
+# Settings by name. "original" is the notebook's through version 1.1: a coarse grid for the rule, linear
+# interpolation, and a simulation whose 300 periods of burn-in are too few at interest rates near the
+# time-preference rate. low, medium and high interpolate the rule cubically and compute the population as a
+# histogram on a grid in levels, the grid dolo's population uses at the same level; the equilibrium converges
+# as the level rises. Version 2.0's levels, linear and with the histogram in units of the wage, are
+# LEVELS_2_0.
 LEVELS = {
-    "original": Settings(asset_grid_points=48, asset_grid_max=20.0, population="simulation"),
-    "low": Settings(asset_grid_points=100, asset_grid_max=100.0, histogram_points=1000),
+    "original": Settings(asset_grid_points=48, asset_grid_max=20.0, cubic_interpolation=False, population="simulation"),
+    "low": Settings(asset_grid_points=100, asset_grid_max=100.0, histogram_points=2000),
     "medium": Settings(),
-    "high": Settings(asset_grid_points=800, asset_grid_max=200.0, histogram_points=3000),
+    "high": Settings(asset_grid_points=400, asset_grid_max=200.0, histogram_points=6000),
+}
+LEVELS_2_0 = {
+    "low": Settings(asset_grid_points=100, cubic_interpolation=False, histogram_points=1000, histogram_units="wage"),
+    "medium": Settings(cubic_interpolation=False, histogram_points=2000, histogram_units="wage"),
+    "high": Settings(asset_grid_points=800, asset_grid_max=200.0, cubic_interpolation=False, histogram_points=3000,
+                     histogram_units="wage"),
 }
 
 
@@ -136,7 +155,12 @@ def tauchen_chain(n=7, tau=0.6, sigma=0.2, bound=3.0):
 
 
 def _chain(cal):
-    return tauchen_chain(cal.income_states, cal.income_persistence, cal.income_standard_deviation, cal.tauchen_bound)
+    """The calibration's chain (x, P), with the log endowments shifted so that the mean endowment is one when the
+    calibration normalizes it."""
+    x, P = tauchen_chain(cal.income_states, cal.income_persistence, cal.income_standard_deviation, cal.tauchen_bound)
+    if getattr(cal, "normalize_labor_endowment", False):
+        x = np.asarray(x) - np.log(stationary_probabilities(P) @ np.exp(x))
+    return x, P
 
 
 def stationary_probabilities(P):
@@ -240,11 +264,14 @@ def simulate(households, r):
 
 def stationary_population(households, r):
     """Solve the households' problem at net interest rate r, then compute their stationary population on
-    the histogram grid of their settings, in units of the wage (population.Population)."""
+    the histogram grid of their settings (population.Population). The population's assets are in units of
+    the wage, whatever the units in which its grid was laid out."""
     solve_households(households, r)
     s, (x, P) = households.settings, households.chain
     R, income, rule = 1 + r, np.exp(x), households.solution[0].cFunc
     grid = asset_grid(s.histogram_max, s.histogram_points, s.histogram_curvature)
+    if s.histogram_units == "levels":
+        grid = grid / wage(r, households.calibration)
 
     def next_assets(a, j):
         m = R * a + income[j]
@@ -356,8 +383,9 @@ def solve_equilibrium(calibration=None, verbose=False, settings=None):
     """The stationary equilibrium: the interest rate at which households' saving equals firms' demand for capital.
 
     Brent's method on the gap between an assumed interest factor R and the one implied by the
-    capital the households then hold, as in the notebook. At the default, medium level, about half
-    a minute; at LEVELS["high"], about a minute; with LEVELS["original"], about ten seconds.
+    capital the households then hold, as in the notebook. On one core of a 2012 Intel Xeon: about two
+    minutes at the default, medium level and at LEVELS["high"], 40 seconds at LEVELS["low"], and a minute
+    and a quarter with LEVELS["original"]. A recent machine is faster.
     """
     cal, s = calibration or Calibration(), settings or Settings()
     households = make_households(cal, settings=s)
@@ -595,8 +623,8 @@ class Equilibrium:
 
 
 def table_ii(verbose=False, settings=None):
-    """Interest rate and saving rate (1 - C/Y), in percent, for each cell of Aiyagari's Table II: about ten
-    minutes at the default, medium level, and 3.5 with LEVELS["original"].
+    """Interest rate and saving rate (1 - C/Y), in percent, for each cell of Aiyagari's Table II: on one core of a
+    2012 Intel Xeon, about 50 minutes at the default, medium level, and 15 at LEVELS["low"].
 
     Returns {(σ, ρ, μ): (interest rate, saving rate)}, with the keys of AIYAGARI_TABLE_II.
     """
@@ -638,7 +666,9 @@ def _numbers(eq):
         "description": "The stationary equilibrium of the Aiyagari (1994) economy at this calibration, computed by the "
         "aiyagari1994qje package (econ-ark/Aiyagari1994QJE)",
         "units": "Rates and shares are fractions (0.0386 is 3.86 percent). Capital, the wage and market resources are levels "
-        "for a population of mass one. The labor endowment is not normalized, so labor supply L is about 1.02.",
+        "for a population of mass one. " + ("The labor endowment is normalized to a mean of one, as Aiyagari's is, so labor "
+        "supply L is one." if getattr(cal, "normalize_labor_endowment", False) else "The labor endowment is not normalized, "
+        "so labor supply L is the chain's mean endowment."),
         "calibration": {
             "discount_factor": cal.discount_factor,
             "relative_risk_aversion": cal.relative_risk_aversion,

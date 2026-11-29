@@ -4,9 +4,9 @@
 
 At the baseline's interest rate, households' capital supply from HARK's rule at the medium level's 200 points, put
 through one population grid in levels, against the reference's on the same grid:
-  - linearly interpolated (the default), HARK overstates saving by more than 0.4 percent, the error that both
-    toolkits share at the medium level (docs/model.md, "A register of conventions");
-  - with cubic_interpolation, HARK is within 0.01 percent of the reference.
+  - linearly interpolated (version 2.0's levels), HARK overstates saving by more than 0.4 percent, the error that both
+    toolkits shared at version 2.0's medium level (docs/model.md, "A register of conventions");
+  - with cubic_interpolation (the default since version 2.1), HARK is within 0.01 percent of the reference.
 """
 
 import os

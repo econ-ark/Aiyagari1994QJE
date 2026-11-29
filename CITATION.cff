@@ -7,8 +7,8 @@ authors:
     email: "edwardsadam01@gmail.com"
     affiliation: "Johns Hopkins University"
 title: "Aiyagari (1994QJE): Uninsured Idiosyncratic Risk and Aggregate Saving - Computational Implementation"
-version: 2.0.0
-date-released: 2026-11-24
+version: 2.1.0
+date-released: 2026-11-29
 url: "https://github.com/econ-ark/Aiyagari1994QJE"
 repository-code: "https://github.com/econ-ark/Aiyagari1994QJE"
 abstract: >-
@@ -16,11 +16,13 @@ abstract: >-
   "Uninsured Idiosyncratic Risk and Aggregate Saving", for every cell of its Table II,
   with two toolkits: HARK's (Heterogeneous Agents Resources and toolKit)
   MarkovConsumerType, and dolo with DolARK, its extension to heterogeneous agents. Both
-  solve Aiyagari's own economy, his seven-state Tauchen chain for income, and one code
-  computes both toolkits' stationary populations, on a grid of its own. At converged
-  settings the two agree to within a few thousandths of a percentage point; Aiyagari's
-  published values differ from both by up to 0.26 percentage points. Results of record
-  for each toolkit at each level of settings are in table-ii/. For the baseline
+  solve Aiyagari's own economy, his seven-state Tauchen chain for income with the
+  endowment normalized to a mean of one, and one code computes both toolkits' stationary
+  populations, on a grid of its own. Each is measured against a converged solution
+  independent of both, within a thousandth of a percentage point at the default settings;
+  Aiyagari's published values differ from it by up to a quarter of a percentage point.
+  Results of record for each toolkit at each level of settings, for DolARK's own route
+  as released, and for the converged solution are in table-ii/. For the baseline
   calibration, the HARK notebook also draws the consumption functions, the wealth
   distribution and the supply of and demand for capital, and saves those figures and the
   economy's key numbers. The HARK computation is also a Python package, aiyagari1994qje,

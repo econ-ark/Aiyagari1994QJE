@@ -1,5 +1,5 @@
 #!/bin/bash
-# Aiyagari (1994 QJE) - quick check (about a minute once the environments exist).
+# Aiyagari (1994 QJE) - quick check (about five minutes once the environments exist).
 #
 # Builds the pinned environments, solves the baseline economy (σ = 0.2, ρ = 0.6, μ = 3)
 # with this repository's package aiyagari1994qje at its default, medium level, and checks every
@@ -15,6 +15,8 @@ cd "$(dirname "$0")"
 
 echo ""
 echo "=== Testing the population code in both environments ==="
+.venv-hark/bin/python tests/test_chain.py
+.venv-dolark/bin/python -W ignore tests/test_chain.py
 .venv-hark/bin/python tests/test_population.py
 .venv-dolark/bin/python tests/test_population.py
 .venv-hark/bin/python tests/test_rule_export.py

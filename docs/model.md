@@ -2,8 +2,8 @@
 
 This is the economy the REMARK solves, stated so that any toolkit can solve it and two toolkits' solutions can be
 compared: the statement, the objects that make up the solution, the conditions under which it exists, the members
-(the cells of Aiyagari's Table II), what a solution reports, how this REMARK solves it, and a register of the
-conventions that, left unstated, made two solutions differ. [The HARK notebook](../AiyagariMarkovHARK.ipynb) states
+(the cells of Aiyagari's Table II), what a solution reports, how Aiyagari solved it, how this REMARK solves it, and a
+register of the conventions that, left unstated, made two solutions differ. [The HARK notebook](../AiyagariMarkovHARK.ipynb) states
 the same economy for a reader. A comparison of toolkits, such as those of
 [SCE Working Group 1](https://github.com/econ-ark/sce-wg-1), would start from this.
 
@@ -23,18 +23,23 @@ tighter than the natural limit at every interest rate. A period is a year.
 
 ## The income process
 
-The labor endowment in state $j$ is $\ell_j = e^{x_j}$, for seven states. The log endowments are evenly spaced,
-$x_j = -3\sigma + (j - 1)\sigma$ for $j = 1, \ldots, 7$, and the transition probabilities $P_{ij}$ are Tauchen's
-(1986) for an AR(1) with persistence $\rho$ and innovation standard deviation $\sigma(1 - \rho^2)^{1/2}$: the
-probability of the interval around $x_j$ bounded by the midpoints to its neighbors, with what lies beyond the
-outermost midpoints assigned to the outermost states. `tauchen_chain` in the package and in
-`dolark-environment/aiyagari_dolark.py` build it identically (HARK's `make_tauchen_ar1`).
+Seven income states. The log endowments are evenly spaced, $x_j = -3\sigma + (j - 1)\sigma$ for
+$j = 1, \ldots, 7$, and the transition probabilities $P_{ij}$ are Tauchen's (1986) for an AR(1) with persistence
+$\rho$ and innovation standard deviation $\sigma(1 - \rho^2)^{1/2}$: the probability of the interval around $x_j$
+bounded by the midpoints to its neighbors, with what lies beyond the outermost midpoints assigned to the outermost
+states. The labor endowment in state $j$ is $\ell_j = e^{x_j} / \sum_i \pi_i e^{x_i}$, with $\pi$ the chain's
+stationary distribution: Aiyagari normalizes it to a mean of one ("we define $l'_i = l_i/El$", in his Working Paper
+502, note 33), so labor supply is $L = 1$. `tauchen_chain` in the package and in
+`dolark-environment/aiyagari_dolark.py` build the chain identically (HARK's `make_tauchen_ar1`), and the reference
+solution builds it from this statement; `tests/test_chain.py` checks that all three reproduce Aiyagari's Table I,
+the coefficient of variation and serial correlation of $\ell$, in all eight cells.
 
 **The economy is the chain, not the AR(1).** Aiyagari states the AR(1) and computes with the chain, and his
 households face the chain. Its moments differ from the AR(1)'s, most at high persistence: at $\sigma = 0.4$ and
 $\rho = 0.9$ the chain's log endowment has a standard deviation of 0.468 and an autocorrelation of 0.902; at the
-baseline, 0.212 and 0.599. Labor supply $L = \sum_j \pi_j \ell_j$, with $\pi$ the chain's stationary distribution,
-is 1.0227 at the baseline: the endowment is not normalized.
+baseline, 0.212 and 0.599. Until version 2.1 the REMARK did not normalize the endowment, and $L$ was 1.0227 at the
+baseline. Normalizing scales every household's income, assets and consumption by one number, so it divides capital
+and the other levels by 1.0227 there and leaves the interest rate, the wage and every share and ratio as they were.
 
 *Open for a comparison of toolkits:* whether its canonical income process is the AR(1), with each toolkit's chain
 its representation and the number of states a setting refined without limit, or this stated chain. The two are
@@ -80,8 +85,8 @@ distribution weakly, and $r^*$ as a number.
 Table II's 24 cells: $\sigma \in \{0.2, 0.4\}$, $\rho \in \{0, 0.3, 0.6, 0.9\}$, $\mu \in \{1, 3, 5\}$, with
 $\beta = 0.96$, $\alpha = 0.36$ and $\delta = 0.08$. The baseline is $\sigma = 0.2$, $\rho = 0.6$, $\mu = 3$.
 Aiyagari's published values ([`../table-ii/aiyagari-1994.json`](../table-ii/aiyagari-1994.json)) are his numerical
-solutions: published values, not a reference. At the converged settings of this REMARK, two toolkits differ from
-them by up to 0.26 percentage points, at $\sigma = 0.4$, $\rho = 0.9$, $\mu = 5$.
+solutions: published values, not a reference. The next section says how he computed them and how far they lie from
+the converged solution.
 
 ## What a solution reports
 
@@ -99,6 +104,50 @@ As the package's `numbers.json` and the records in [`../table-ii/`](../table-ii/
 A comparison would add the rule at stated points of $(a, j)$ and households' supply of capital at stated interest
 rates: the household compared as a household, before the economy is closed.
 
+## How Aiyagari solved it
+
+His Working Paper 502 (Federal Reserve Bank of Minneapolis, 1993, doi:10.21034/wp.502), whose "Computation"
+section the published paper shortens, states the method:
+
+- **The rule:** asset demand as a continuous, piecewise linear function of total resources, for each of the seven
+  income states, on an interval from the lowest income at the lowest wage to the largest resources the economy can
+  sustain, divided into 25 sub-intervals, finer at the lower end.
+- **The population:** one simulated series of 10,000 draws of the income chain, run through the rule; the series'
+  mean assets are the households' supply of capital. He reports that 20,000 draws changed the results very little.
+- **The equilibrium:** bisection on the interest rate, starting just below the time-preference rate, "typically
+  ... within ten iterations".
+- **The saving rate:** $\delta\alpha/(r + \delta)$ at his interest rate. Every saving rate in Table II is that formula,
+  rounded.
+
+The paper does not say where the sub-intervals' ends are, how the rule was computed or to what tolerance, or how the
+series was started and seeded. No code from 1994 has been found. The nearest is the Fortran of Aiyagari and
+McGrattan (1998), which solves a similar rule by Galerkin's method with linear finite elements.
+
+**His table cannot be reproduced from this description.** A reimplementation that fills the gaps with the 1998
+code's choices puts his rate within two standard deviations of its own, across 40 random series, in 22 of the 24
+cells. But as a whole his table tilts against it: his rates are higher than the reimplementation's where income risk
+is smallest (σ = 0.2, ρ = 0) and lower where it is largest. Neither reusing one series across cells, nor the
+bisection's start, nor solving the rule by time iteration instead of Galerkin's method explains the whole tilt.
+Without a reproduction of his table there is no reliable stand-in for his solution, so the reimplementation is not
+part of the REMARK, and the REMARK reports his table as published and measures it, like every solution here,
+against the converged solution.
+
+**Every method converges to one solution.** HARK's endogenous grid method, linear or cubic, dolo's time iteration,
+and the reimplementation of his method (the rule by Galerkin's method or by time iteration, the population exact or
+simulated) were solved at rising precision in three cells (the baseline; σ = 0.4, ρ = 0.9, μ = 5; and σ = 0.2,
+ρ = 0, μ = 3). As the precision rises, all of them approach the converged solution:
+- at their finest, HARK's rules, dolo's and his rule by Galerkin's method are within 0.0002 percentage points of it;
+- linearly interpolated rules approach it from below, losing about three quarters of their error with each doubling
+  of points; HARK's cubic rule and the Galerkin rule are within 0.0015 percentage points at 25 points;
+- a simulated population's spread falls with the square root of its length: in the riskiest cell, 0.20 percentage
+  points at 10,000 draws and 0.015 at a million.
+
+**Aiyagari's rates lie away from that solution:** by 0.26 percentage points at most and 0.07 on average. They are
+above it in 8 cells, mostly where income is least persistent and least volatile, and below it in the other 16, most
+where income is most persistent and volatile ([`../table-ii/accuracy.md`](../table-ii/accuracy.md)). A single series
+of 10,000 draws has a spread of about 0.2 percentage points in the riskiest cell, which could account for that cell,
+but not for the pattern across the table.
+
 ## How this REMARK solves it
 
 Two toolkits solve the household's problem: HARK's `MarkovConsumerType`, by the endogenous grid method, and dolo's
@@ -108,31 +157,42 @@ of end-of-period assets of its own, by Young's (2010) lottery, solved directly. 
 grid are unrelated, and each is refined on its own. The equilibrium is found by Brent's method, on the interest
 factor (HARK) or on capital (DolARK).
 
-The settings are named levels:
+The settings are named levels (since version 2.1; version 2.0's are `LEVELS_2_0` in both):
 
 | level | HARK's rule | dolo's rule | population |
 |---|---|---|---|
-| original (HARK only) | 48 points to 20 wage units | — | 1,000 households simulated for 1,000 periods, the last 700 averaged |
-| low | 100 points to 100 wage units | 100 points to 150 | 1,000 points |
-| medium | 200 points to 100 wage units | 200 points to 150 | 2,000 points |
-| high | 800 points to 200 wage units | 800 points to 150 | 3,000 points |
+| original (HARK only) | 48 points to 20 wage units, linear | — | 1,000 households simulated for 1,000 periods, the last 700 averaged |
+| low | 100 points to 100 wage units, cubic | 200 points to 150, linear | 2,000 points |
+| medium (the default) | 200 points to 100 wage units, cubic | 800 points to 150, linear | 4,000 points |
+| high | 400 points to 200 wage units, cubic | 1,600 points to 150, linear | 6,000 points |
 
-The population's grid runs to 300 (in wage units for HARK, in levels for dolo). At the medium level the two toolkits'
-interest rates differ by at most 0.0032 percentage points across Table II, and at the high level by 0.00024; HARK's
-medium is within 0.009 of its high.
+The population's grid runs to 300 in levels for both toolkits, so at each level their populations lie on the same
+points and differ only because their rules do. dolo's rule has its kink restored (the register below).
 
-**Agreement is not accuracy.** A third solution, independent of both toolkits
-([`src/aiyagari1994qje/reference.py`](../src/aiyagari1994qje/reference.py): the endogenous grid method in plain numpy on
-the stated chain, with up to 8,000 points for the rule), measures each one's error. Measured at fixed prices in three
-cells (the baseline; σ = 0.4, ρ = 0.9, μ = 5; and σ = 0.2, ρ = 0, μ = 3), the reference is within about 0.00002
-percentage points of its own limit.
-- **At the medium level both toolkits understate the interest rate by about the same amount,** 0.0018 percentage
-  points at the baseline, though they agree with each other to 0.00003. The shared cause is linear interpolation
-  (the register below).
-- **In the riskiest cell the two errors differ:** HARK's 0.0076 and dolo's 0.0043, and their difference is the
-  0.0033 by which the toolkits disagree there.
-- **HARK's `Settings.cubic_interpolation` removes the error:** about 0.00001 at the medium level's 200 points. It is
-  off by default, so that the published numbers stay those of version 2.0.
+**Accuracy is measured against the converged solution,** not by the toolkits' agreement. A third solution,
+independent of both toolkits ([`src/aiyagari1994qje/reference.py`](../src/aiyagari1994qje/reference.py): the
+endogenous grid method in plain numpy on the stated chain, the rule on 4,000 points in levels, the population on
+6,000, the interest rate to 1e-12), is within about 0.0001 percentage points of the limit every method approaches.
+It has solved all 24 cells ([`../table-ii/reference-converged.json`](../table-ii/reference-converged.json)). Against it
+([`../table-ii/accuracy.md`](../table-ii/accuracy.md)):
+- **At the medium level** HARK's interest rate is within 0.00003 percentage points in every cell and dolo's within
+  0.0006. dolo's is below it in every cell, as linear interpolation implies; HARK's cubic rule is on either side.
+- **At the high level** both are within 0.0001.
+- **The Gini coefficient** is within 0.0002 at the medium level, and the population's grid sets that error.
+- **Version 2.0's medium level** understated the interest rate by up to 0.0094 (HARK) and 0.0085 (dolo), the same
+  linear-interpolation error in both (the register below); the toolkits agreed with each other to 0.0032 because they
+  shared it.
+
+**Each toolkit at its own defaults.** A user who takes each toolkit as it comes gets less:
+- **HARK with version 1.1's settings** (the rule on 48 points to 20 wage units, linear, the population simulated) is
+  off by up to 0.12 percentage points.
+- **DolARK's own route, as released** ([`../dolark-environment/as_released.py`](../dolark-environment/as_released.py)):
+  dolark's `find_steady_state`, with the rule and the population on one evenly spaced grid and cubic interpolation.
+  On the first DolARK notebook's grid, 75 points to 300, it understates the interest rate in every cell it solves,
+  by up to 1.17 percentage points, four times Aiyagari's own table's largest gap, and in the riskiest cell it finds
+  no steady state within 30 minutes. On 400 points to 150 it is low by up to 0.027. Its population sits on the
+  rule's grid, whose first cell, four units wide on the first notebook's grid, collects a fifth of the households at
+  the baseline.
 
 ## A register of conventions
 
@@ -153,7 +213,7 @@ Each of these made two solutions of the economy differ before it was found; each
   computed directly.
 - **The rule's grid.** The original HARK settings computed the rule on 48 points up to 20 wage units; at the baseline's
   interest rate that rule overstates mean assets by about 9 percent. The two errors pulled in opposite directions,
-  and the original equilibrium, 3.8622 percent, was within 0.02 of Aiyagari's for that reason.
+  and the original equilibrium, 3.862 percent, was within 0.02 of Aiyagari's for that reason.
 - **The kink.** dolo's rule is linear between fixed points of assets and has no point at the kink where households
   begin to save, so its Euler equation errors are largest there (up to 3.4 percent at the medium level) and its share
   of households at the borrowing limit converges more slowly than HARK's, whose endogenous grid has a point at the
@@ -163,28 +223,41 @@ Each of these made two solutions of the economy differ before it was found; each
   - this cuts the error in the share at the limit about fivefold, against the reference;
   - it leaves the interest rate and the Gini unchanged.
 
-  It is off by default.
+  It is on by default since version 2.1.
 - **Linear interpolation of the rule.** Both toolkits interpolate the rule linearly between their points. Consumption
   is concave in resources, so a straight line between two points lies below it: households consume too little and
   save too much, and the interest rate comes out too low.
-  - **The size of the error:** each toolkit's falls fourfold when its points double. At the medium level it is
-    0.0018 percentage points at the baseline for both, and 0.0076 (HARK) and 0.0043 (dolo) at σ = 0.4, ρ = 0.9,
-    μ = 5.
-  - **So agreement says little:** the toolkits agree at the medium level largely because they make the same error.
+  - **The size of the error:** each toolkit's falls fourfold when its points double. At version 2.0's medium level,
+    200 points for both, it was 0.0018 percentage points at the baseline for both, and 0.0076 (HARK) and 0.0043
+    (dolo) at σ = 0.4, ρ = 0.9, μ = 5.
+  - **So agreement says little:** the toolkits agreed at version 2.0's medium level largely because they made the
+    same error.
   - **HARK's remedy:** cubic interpolation (`Settings.cubic_interpolation`, HARK's `CubicBool`) matches the rule's
     slopes at its points and is within about 0.00001 at 200 points, at twice the cost of a solve. Linear
-    interpolation needs about 3,200 points for that.
-  - **dolo's remedy:** dolo offers cubic interpolation only on evenly spaced grids, so it needs more points: 800 (its
-    high level) for 0.0003.
-- **The population's grid, in different units.** The two toolkits' populations are on grids of the same number of
-  points, in units of the wage for HARK and in levels for dolo. That is a difference between the toolkits that has
-  nothing to do with their rules; it accounts for about a fifth of their gap at the baseline and less elsewhere.
+    interpolation needs about 3,200 points for that. The default since version 2.1.
+  - **dolo's remedy:** dolo offers cubic interpolation only on evenly spaced grids, so it needs more points: 800,
+    the medium level since version 2.1, for about 0.0006.
+- **The population's grid, in different units.** Until version 2.1 the two toolkits' populations were on grids of
+  the same number of points, in units of the wage for HARK and in levels for dolo. That was a difference between the
+  toolkits that had nothing to do with their rules; it accounted for about a fifth of their gap at the baseline and
+  less elsewhere. Fixed: both in levels (`Settings.histogram_units`), so the two populations lie on the same points.
+- **The population's grid sets the Gini's error.** With the rule exact, the Gini on 2,000 points is about 0.0006 too
+  high where income is least persistent, on 4,000 points about 0.00014. Version 2.1's medium level has 4,000.
 - **The population's solve.** The stationary distribution was found by replacing one of its equations with "the
   masses sum to one", a row with no zeros in an otherwise sparse matrix. That made the solve take 25 seconds on
   3,000 points and more than 7 GB on 20,000.
   - Fixed: one mass is fixed instead (the largest, from a few hundred steps of the chain), and the result is scaled
     to sum to one.
   - The answer is the same to round-off, about 16 times faster at 3,000 points, so finer population grids are cheap.
+- **The normalization of the endowment.** Aiyagari divides the endowment by its mean, so $L = 1$; until version 2.1
+  the REMARK did not, and its $L$ was 1.0227 at the baseline. Rates and shares are the same either way; capital and
+  every other level are not, so version 2.0's capital, 5.78 at the baseline, is 5.65 in Aiyagari's units. Fixed:
+  normalized (`Calibration.normalize_labor_endowment`).
+- **DolARK's starting rule.** dolark's `find_steady_state` starts from `get_starting_rule()`, improved time iteration
+  with cubic interpolation from the model file's rule. On this model it reaches NaN within about 20 iterations, runs
+  its 1,000 iterations and returns the NaN rule without an error, after about 20 minutes, and the steady state that
+  follows is NaN too. The release's alternative, `get_starting_rule(method="time_iteration")`, works, and
+  `dolark-environment/as_released.py` passes it.
 - **dolo's convergence.** dolo's improved time iteration returns its last iterate, without an error, when it does not
   converge. Fixed: the dolo route now requires its convergence flag, and falls back to plain time iteration when it is
   not set.
@@ -195,10 +268,11 @@ Each of these made two solutions of the economy differ before it was found; each
   turns on where one income state's kink falls.
   - In the third-lowest income state, a household with no assets has market resources only 0.000014 below the kink
     at which households start to save, so it is (just) at the limit.
-  - Households with no assets are about 1.1 percent of the population. Every solution that misplaces that kink by
-    more than 0.000014 moves them out of the share at the limit.
-  - The reference's share at the limit is 2.73 percent. In `table-ii/`, DolARK's high level has 2.70 percent, while
-    HARK's levels (about 1.57) and DolARK's medium (1.51) have misplaced the kink.
+  - Households with no assets in that state are about 1.16 percent of the population. Every solution that misplaces
+    that kink by more than 0.000014 moves them out of the share at the limit.
+  - The converged solution's share at the limit is 2.73 percent. HARK's levels, linear or cubic, misplace that kink
+    and report about 1.57, with a mean MPC 0.007 too low; dolo with its kink restored reports 2.72 at the medium
+    level (`table-ii/accuracy.md` leaves this cell out of the largest differences in the share and the MPC).
   - An interest rate about 0.003 percentage points higher would put those households on the other side.
 - **HARK's Markov rule.** In econ-ark 0.17.2, `MarkovConsumerType`'s unconstrained consumption function for a state
   in which the artificial limit binds starts with the knot $(0, 0)$ and continues at negative market resources, where

@@ -59,7 +59,8 @@ def plot_capital_market(eq, ax=None, supply=None, K_max=14, r_min=-0.005, r_max=
     """Supply of and demand for capital against the interest rate in percent.
 
     supply: (rates, capital), with capital from eq.capital_supply; when not given, computed
-    at supply_rates(eq) (about 25 seconds). Marks the equilibrium K* and the complete-markets
+    at supply_rates(eq), 48 interest rates (about ten minutes at the medium level on one core of a
+    2012 Intel Xeon). Marks the equilibrium K* and the complete-markets
     capital K^ϑ, where demand meets the time-preference rate ϑ = 1/β - 1.
     """
     ax = _axes(ax)
