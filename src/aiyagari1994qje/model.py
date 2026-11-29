@@ -383,8 +383,9 @@ def solve_equilibrium(calibration=None, verbose=False, settings=None):
     """The stationary equilibrium: the interest rate at which households' saving equals firms' demand for capital.
 
     Brent's method on the gap between an assumed interest factor R and the one implied by the
-    capital the households then hold, as in the notebook. At the default, medium level, about half
-    a minute; at LEVELS["high"], about a minute; with LEVELS["original"], about ten seconds.
+    capital the households then hold, as in the notebook. On one core of a 2012 Intel Xeon: about two
+    minutes at the default, medium level and at LEVELS["high"], 40 seconds at LEVELS["low"], and a minute
+    and a quarter with LEVELS["original"]. A recent machine is faster.
     """
     cal, s = calibration or Calibration(), settings or Settings()
     households = make_households(cal, settings=s)
@@ -622,8 +623,8 @@ class Equilibrium:
 
 
 def table_ii(verbose=False, settings=None):
-    """Interest rate and saving rate (1 - C/Y), in percent, for each cell of Aiyagari's Table II: about ten
-    minutes at the default, medium level, and 3.5 with LEVELS["original"].
+    """Interest rate and saving rate (1 - C/Y), in percent, for each cell of Aiyagari's Table II: on one core of a
+    2012 Intel Xeon, about 50 minutes at the default, medium level, and 15 at LEVELS["low"].
 
     Returns {(σ, ρ, μ): (interest rate, saving rate)}, with the keys of AIYAGARI_TABLE_II.
     """
@@ -665,7 +666,9 @@ def _numbers(eq):
         "description": "The stationary equilibrium of the Aiyagari (1994) economy at this calibration, computed by the "
         "aiyagari1994qje package (econ-ark/Aiyagari1994QJE)",
         "units": "Rates and shares are fractions (0.0386 is 3.86 percent). Capital, the wage and market resources are levels "
-        "for a population of mass one. The labor endowment is not normalized, so labor supply L is about 1.02.",
+        "for a population of mass one. " + ("The labor endowment is normalized to a mean of one, as Aiyagari's is, so labor "
+        "supply L is one." if getattr(cal, "normalize_labor_endowment", False) else "The labor endowment is not normalized, "
+        "so labor supply L is the chain's mean endowment."),
         "calibration": {
             "discount_factor": cal.discount_factor,
             "relative_risk_aversion": cal.relative_risk_aversion,

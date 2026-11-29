@@ -15,6 +15,8 @@ cd "$(dirname "$0")"
 
 echo ""
 echo "=== Testing the population code in both environments ==="
+.venv-hark/bin/python tests/test_chain.py
+.venv-dolark/bin/python -W ignore tests/test_chain.py
 .venv-hark/bin/python tests/test_population.py
 .venv-dolark/bin/python tests/test_population.py
 .venv-hark/bin/python tests/test_rule_export.py
