@@ -45,7 +45,7 @@ def main():
              "approaches. Differences are each record's value minus the converged one: in percentage points for the "
              "interest rate, as fractions for the others.", "",
              "## Each record, over the 24 cells", "",
-             "| record | interest rate: largest difference | mean absolute | cells below | Gini: largest | share at the limit: largest | mean MPC: largest |",
+             "| record | interest rate: largest difference | mean absolute | cells below, of those solved | Gini: largest | share at the limit: largest | mean MPC: largest |",
              "|---|---|---|---|---|---|---|"]
 
     def largest(name, key, skip=()):
@@ -58,7 +58,7 @@ def main():
                    largest(name, "average_marginal_propensity_to_consume", (KNIFE_EDGE,)))
         fmt = lambda v: "" if v is None else f"{v:+.5f}"
         lines.append(f"| {what} | {max(dr, key=abs):+.5f} | {sum(map(abs, dr)) / len(dr):.5f} | "
-                     f"{sum(d < 0 for d in dr)} of {len(dr)} | {fmt(g)} | {fmt(s)} | {fmt(m)} |")
+                     f"{sum(d < 0 for d in dr)} of {len(dr)}{'' if len(dr) == 24 else f' ({24 - len(dr)} failed)'} | {fmt(g)} | {fmt(s)} | {fmt(m)} |")
     lines += ["", "The share at the limit and the mean MPC leave out the cell σ = 0.2, ρ = 0.9, μ = 3, where the share turns on "
               "where one income state's kink falls (`docs/model.md`, \"A knife edge at the limit\"). In that cell:", "",
               "| record | share at the limit | mean MPC |", "|---|---|---|",
