@@ -39,6 +39,7 @@ _EXPORTS = {
     "tauchen_chain": "model",
     "wage": "model",
     "LEVELS": "model",
+    "LEVELS_2_0": "model",
     "Settings": "model",
     "solve_households": "model",
     "stationary_population": "model",

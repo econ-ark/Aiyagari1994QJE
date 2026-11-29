@@ -45,8 +45,16 @@ MODEL_FILE = os.path.join(REPO, "Aiyagari.yaml")
 # How the economy is solved. The rule's grid: rule_points points of beginning-of-period assets from the
 # borrowing limit to rule_top, spaced as asset_grid(rule_top, rule_points, curvature=2). The population's
 # grid: population_points points of end-of-period assets from 0 to population_top, spaced as
-# asset_grid(population_top, population_points, curvature=3). Assets are in levels.
+# asset_grid(population_top, population_points, curvature=3), the grid of HARK's population at the same level
+# (aiyagari1994qje.LEVELS). Assets are in levels. dolo interpolates its rule linearly on this grid, so its error
+# falls fourfold with each doubling of rule_points: version 2.1's medium level has 800 points, within about 0.0006
+# percentage points of the converged solution in every cell of Table II. Version 2.0's levels are LEVELS_2_0.
 LEVELS = {
+    "low": dict(rule_points=200, rule_top=150.0, population_points=2000, population_top=300.0),
+    "medium": dict(rule_points=800, rule_top=150.0, population_points=4000, population_top=300.0),
+    "high": dict(rule_points=1600, rule_top=150.0, population_points=6000, population_top=300.0),
+}
+LEVELS_2_0 = {
     "low": dict(rule_points=100, rule_top=150.0, population_points=1000, population_top=300.0),
     "medium": dict(rule_points=200, rule_top=150.0, population_points=2000, population_top=300.0),
     "high": dict(rule_points=800, rule_top=150.0, population_points=3000, population_top=300.0),
@@ -102,13 +110,20 @@ def _silent():
 class Economy:
     """One cell of Table II: sigma, the unconditional standard deviation of log labor endowment; rho, its
     persistence; mu, relative risk aversion. The other parameters are the model file's: β = 0.96, α = 0.36,
-    δ = 0.08, and no borrowing."""
+    δ = 0.08, and no borrowing. The labor endowment is normalized to a mean of one, as Aiyagari's is
+    (normalize=False gives version 2.0's economy, whose mean endowment is about 1.02); a chain given is used
+    as it is. restore_kink (the default since version 2.1) puts the rule's kink back; see next_assets."""
 
-    def __init__(self, sigma=0.2, rho=0.6, mu=3, level="medium", chain=None, restore_kink=False):
+    def __init__(self, sigma=0.2, rho=0.6, mu=3, level="medium", chain=None, restore_kink=True, normalize=True):
         self.sigma, self.rho, self.mu, self.level = sigma, rho, mu, level
         self.restore_kink = restore_kink  # see next_assets
         self.settings = LEVELS[level] if isinstance(level, str) else dict(level)
-        self.x, self.P = chain if chain is not None else tauchen_chain(7, rho, sigma, 3.0)
+        if chain is not None:
+            self.x, self.P = chain
+        else:
+            self.x, self.P = tauchen_chain(7, rho, sigma, 3.0)
+            if normalize:
+                self.x = self.x - np.log(stationary_probabilities(self.P) @ np.exp(self.x))
         self.pi = stationary_probabilities(self.P)
         self.L = float(self.pi @ np.exp(self.x))  # the chain's mean labor endowment
         text = model_text(self.x, self.P, self.settings["rule_points"], self.settings["rule_top"])

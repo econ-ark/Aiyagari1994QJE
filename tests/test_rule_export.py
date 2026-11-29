@@ -15,12 +15,12 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 warnings.filterwarnings("ignore")
-from aiyagari1994qje import LEVELS, Calibration, evaluate_rule, make_households, rule_of, solve_households  # noqa: E402
+from aiyagari1994qje import LEVELS_2_0, Calibration, evaluate_rule, make_households, rule_of, solve_households  # noqa: E402
 
 
 def test_the_rule_reads_back():
     cal = Calibration()
-    households = make_households(cal, settings=LEVELS["low"])
+    households = make_households(cal, settings=LEVELS_2_0["low"])  # linear: rule_of writes out linear rules only
     solve_households(households, 0.038)
     rule = json.loads(json.dumps(rule_of(households)))  # through JSON, as another program would read it
     rng = np.random.default_rng(0)

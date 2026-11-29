@@ -2,10 +2,12 @@
 
     .venv-hark/bin/python   table-ii/record.py hark high      [--processes N]
     .venv-dolark/bin/python table-ii/record.py dolark high    [--processes N]
+    .venv-hark/bin/python   table-ii/record.py reference converged
 
 hark solves with the package aiyagari1994qje at the level's Settings (aiyagari1994qje.LEVELS: original,
 low, medium, high); dolark with dolark-environment/aiyagari_dolark.py at its own LEVELS (low, medium,
-high). Each cell is solved in its own single-threaded process. The file records, beside each cell's
+high); reference with aiyagari1994qje.reference at its defaults, the converged solution (level "converged":
+the rule on 4,000 points in levels, the population on 6,000, the interest rate to 1e-12). Each cell is solved in its own single-threaded process. The file records, beside each cell's
 numbers, the commit and whether the tree was dirty, the versions, the machine and each cell's duration:
 a duration is read with its machine beside it.
 """
@@ -60,11 +62,42 @@ def solve_dolark(cell, level):
     return {k: v for k, v in out.items() if k not in ("sigma", "rho", "mu", "level", "settings")}
 
 
+def solve_reference(cell, level):
+    import numpy as np
+    from aiyagari1994qje.reference import ALPHA, BETA, DELTA, prices, solve_equilibrium
+
+    assert level == "converged", "the reference has one level, converged"
+    σ, ρ, μ = cell
+    eq = solve_equilibrium(σ, ρ, μ)
+    r, w, K, L = eq["interest_rate"], eq["wage"], eq["capital"], eq["labor_supply"]
+    pop, hh, R = eq["population"], eq["household"], 1 + eq["interest_rate"]
+    f = hh.next_assets
+    h = 1e-7
+    C = pop.mean_over_arrivals(lambda a, j: R * a + w * hh.labor[j] - f(a, j))
+    mpc = pop.mean_over_arrivals(lambda a, j: 1 - (f(a + h, j) - f(a, j)) / (h * R))
+    A, Y = pop.mean_assets, K**ALPHA * L ** (1 - ALPHA)
+    Kc = L * prices(1 / BETA - 1)[0]
+    return {
+        "interest_rate": r, "wage": w, "capital": K, "labor_supply": L, "capital_relative_to_complete_markets": K / Kc,
+        "saving_rate": 1 - C / ((r + DELTA) * A + w * L), "saving_rate_from_capital": DELTA * K / Y,
+        "gini": pop.gini,
+        "share_of_richest": {f"{round(100 * q)}_percent": pop.share_of_richest(q) for q in (0.01, 0.05, 0.10, 0.20, 0.30)},
+        "share_at_borrowing_constraint": pop.mass_at_or_below(0.0),
+        "average_marginal_propensity_to_consume": mpc,
+        "diagnostics": {"market_clearing_residual": A / K - 1,
+                        "share_beyond_the_population_s_grid": pop.mass_beyond_top,
+                        "rule_iterations": hh.iterations},
+    }
+
+
+SOLVERS = {"hark": solve_hark, "dolark": solve_dolark, "reference": solve_reference}
+
+
 def _solve(job):
     toolkit, level, cell = job
     start = time.time()
     try:
-        result = (solve_hark if toolkit == "hark" else solve_dolark)(cell, level)
+        result = SOLVERS[toolkit](cell, level)
         result["error"] = None
     except Exception as err:  # a cell that fails is recorded as failed, and the others still run
         result = {"error": f"{type(err).__name__}: {err}"}
@@ -85,7 +118,7 @@ def _provenance(toolkit):
         except PackageNotFoundError:
             return None
 
-    packages = ["numpy", "scipy"] + (["econ-ark"] if toolkit == "hark" else ["dolo", "dolark", "dolang"])
+    packages = ["numpy", "scipy"] + {"hark": ["econ-ark"], "dolark": ["dolo", "dolark", "dolang"], "reference": []}[toolkit]
     return {
         "commit": git("rev-parse", "HEAD") or None,
         "dirty": bool(git("status", "--porcelain", "--", ".", ":!table-ii/*.json")),
@@ -99,7 +132,7 @@ def _provenance(toolkit):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("toolkit", choices=["hark", "dolark"])
+    parser.add_argument("toolkit", choices=sorted(SOLVERS))
     parser.add_argument("level")
     parser.add_argument("--processes", type=int, default=min(12, os.cpu_count() or 1))
     args = parser.parse_args()
@@ -114,10 +147,13 @@ def main():
         from dataclasses import asdict
         from aiyagari1994qje import LEVELS
         settings = {k: (list(v) if isinstance(v, tuple) else v) for k, v in asdict(LEVELS[args.level]).items()}
-    else:
+    elif args.toolkit == "dolark":
         sys.path.insert(0, os.path.join(REPO, "dolark-environment"))
         from aiyagari_dolark import LEVELS
         settings = LEVELS[args.level]
+    else:
+        settings = {"rule_points": 4000, "rule_top": 500.0, "population_points": 6000, "population_top": 300.0,
+                    "interest_rate_tolerance": 1e-12}
     record = {
         "description": f"Aiyagari (1994), Table II, every cell solved by {args.toolkit} at the level {args.level!r}",
         "toolkit": args.toolkit, "level": args.level, "settings": settings,
