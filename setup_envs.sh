@@ -1,7 +1,8 @@
 #!/bin/bash
 # Build the two pinned environments and register their Jupyter kernels.
 #
-#   .venv-hark    from uv.lock: Python 3.14.7, econ-ark 0.17.2 and this repository's package
+#   .venv-hark    from uv.lock: Python 3.14.7, econ-ark from HARK's main branch at the commit pinned in
+#                 pyproject.toml, and this repository's package
 #                 aiyagari1994qje (editable)              runs AiyagariMarkovHARK.ipynb  (kernel: aiyagari-hark)
 #   .venv-dolark  from dolark-environment/uv.lock: Python 3.9.23,
 #                 dolark (pinned commit)                  runs AiyagariDolARK.ipynb      (kernel: aiyagari-dolark)
@@ -25,7 +26,7 @@ python_version() {
 
 display_name() {
     case "$1" in
-        hark) echo "Aiyagari (HARK 0.17.2)" ;;
+        hark) echo "Aiyagari (HARK)" ;;
         dolark) echo "Aiyagari (DolARK)" ;;
     esac
 }
