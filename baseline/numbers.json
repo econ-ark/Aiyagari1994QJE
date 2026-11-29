@@ -1,6 +1,6 @@
 {
   "description": "The stationary equilibrium of the Aiyagari (1994) economy at this calibration, computed by the aiyagari1994qje package (econ-ark/Aiyagari1994QJE)",
-  "units": "Rates and shares are fractions (0.0386 is 3.86 percent). Capital, the wage and market resources are levels for a population of mass one. The labor endowment is not normalized, so labor supply L is about 1.02.",
+  "units": "Rates and shares are fractions (0.0386 is 3.86 percent). Capital, the wage and market resources are levels for a population of mass one. The labor endowment is normalized to a mean of one, as Aiyagari's is, so labor supply L is one.",
   "calibration": {
     "discount_factor": 0.96,
     "relative_risk_aversion": 3,
@@ -12,25 +12,25 @@
     "tauchen_bound": 3.0,
     "borrowing_limit": 0.0,
     "labor_endowment_by_state": [
-      0.548812,
-      0.67032,
-      0.818731,
-      1.0,
-      1.2214,
-      1.49182,
-      1.82212
+      0.536617,
+      0.655426,
+      0.800539,
+      0.977781,
+      1.19426,
+      1.45868,
+      1.78163
     ]
   },
   "effective_member": {
     "income_process": "Tauchen's method: 7 states, the outermost 3 unconditional standard deviations out",
     "log_labor_endowment_by_state": [
-      -0.6000000000000001,
-      -0.4,
-      -0.2,
-      0.0,
-      0.20000000000000007,
-      0.40000000000000013,
-      0.6000000000000001
+      -0.6224699341376336,
+      -0.42246993413763356,
+      -0.22246993413763352,
+      -0.02246993413763352,
+      0.17753006586236655,
+      0.3775300658623666,
+      0.5775300658623665
     ],
     "transition_matrix": [
       [
@@ -106,7 +106,7 @@
       0.0640286386864279,
       0.007165480670874641
     ],
-    "mean_labor_endowment": 1.0227242846146123,
+    "mean_labor_endowment": 1.0000000000000002,
     "standard_deviation_of_log_endowment": 0.21202085094502626,
     "autocorrelation_of_log_endowment": 0.5988166090716088,
     "borrowing_limit": 0.0
@@ -120,51 +120,52 @@
       0.005,
       0.01
     ],
-    "cubic_interpolation": false,
+    "cubic_interpolation": true,
     "population": "histogram",
-    "histogram_points": 2000,
+    "histogram_points": 4000,
     "histogram_max": 300.0,
     "histogram_curvature": 3.0,
+    "histogram_units": "levels",
     "seed": 0
   },
   "equilibrium": {
-    "interest_rate": 0.0387658,
-    "saving_rate": 0.242494,
-    "saving_rate_from_capital": 0.242494,
-    "wage": 1.19423,
-    "labor_supply": 1.02272,
-    "capital": 5.78464,
-    "capital_per_unit_of_labor": 5.6561
+    "interest_rate": 0.0387848,
+    "saving_rate": 0.242455,
+    "saving_rate_from_capital": 0.242455,
+    "wage": 1.19412,
+    "labor_supply": 1.0,
+    "capital": 5.65469,
+    "capital_per_unit_of_labor": 5.65469
   },
   "complete_markets": {
     "interest_rate": 0.0416667,
     "saving_rate": 0.236712,
-    "capital": 5.57058
+    "capital": 5.44681
   },
-  "capital_relative_to_complete_markets": 1.03843,
+  "capital_relative_to_complete_markets": 1.03817,
   "wealth_distribution": {
-    "gini": 0.389423,
+    "gini": 0.390061,
     "share_of_richest": {
-      "1_percent": 0.0375503,
-      "5_percent": 0.14698,
-      "10_percent": 0.255661,
-      "20_percent": 0.429517,
-      "30_percent": 0.567847
+      "1_percent": 0.0376243,
+      "5_percent": 0.147255,
+      "10_percent": 0.256077,
+      "20_percent": 0.430052,
+      "30_percent": 0.568389
     },
-    "share_at_borrowing_constraint": 0.0033599
+    "share_at_borrowing_constraint": 0.00339257
   },
-  "average_marginal_propensity_to_consume": 0.0551543,
-  "return_patience_factor": 0.961786,
-  "perfect_foresight_marginal_propensity_to_consume": 0.0382136,
+  "average_marginal_propensity_to_consume": 0.0552187,
+  "return_patience_factor": 0.961775,
+  "perfect_foresight_marginal_propensity_to_consume": 0.0382253,
   "diagnostics": {
     "euler_equation_error": {
-      "mean_absolute": 1.06666e-05,
-      "largest_absolute": 0.00173787
+      "mean_absolute": 3.77693e-07,
+      "largest_absolute": 0.000666694
     },
-    "market_clearing_residual": -9.73333e-13,
-    "goods_market_residual": -1.51046e-13,
+    "market_clearing_residual": 2.08278e-13,
+    "goods_market_residual": 3.28348e-14,
     "share_beyond_the_rule_s_grid": 0.0,
-    "share_beyond_the_population_s_grid": 6.03052e-194
+    "share_beyond_the_population_s_grid": 1.3667e-156
   },
   "aiyagari_1994": {
     "interest_rate": 0.038767,

@@ -13,9 +13,21 @@
 
 This repository computes the stationary equilibrium of the **Aiyagari (1994)** economy, its interest rate and saving rate, for every cell of the paper's Table II, with two toolkits: HARK's `MarkovConsumerType`, and dolo with its extension to heterogeneous agents, DolARK. The model shows how precautionary saving by households facing uninsurable income risk and a borrowing constraint raises aggregate capital and lowers the interest rate.
 
-The two toolkits solve one economy, Aiyagari's seven-state Tauchen chain for income, and their populations of households are computed by one code: the stationary distribution on a grid of its own (`src/aiyagari1994qje/population.py`). Their equilibrium interest rates then differ by at most 0.0032 percentage points at the notebooks' medium level across Table II, and by 0.00024 at the high level. Aiyagari's published values differ from both by up to 0.26 percentage points, where income is most persistent and volatile and households most averse to risk: they are his numerical solution, and they are not exact.
+The two toolkits solve one economy, Aiyagari's seven-state Tauchen chain for income with the endowment normalized to a mean of one, and their populations of households are computed by one code: the stationary distribution on a grid of its own (`src/aiyagari1994qje/population.py`). Each is measured against a third solution, independent of both and converged (`src/aiyagari1994qje/reference.py`, recorded for all 24 cells in `table-ii/reference-converged.json`): at the medium level, the default, HARK's interest rate is within 0.00003 percentage points of it in every cell, and dolo's within 0.0006. Aiyagari's published values differ from it by up to 0.26 percentage points, where income is most persistent and volatile and households most averse to risk: they are his numerical solution, and they are not exact.
 
 For the baseline calibration, the HARK notebook also draws the consumption functions, the distribution of wealth, and the supply of and demand for capital, and writes those figures and the economy's key numbers to `baseline/` for other documents to use. The HARK computation is also a Python package, `aiyagari1994qje`, that other programs can install to compute the same numbers and draw the same figures. [`docs/model.md`](docs/model.md) states the economy exactly, for a comparison of toolkits.
+
+## What Changed in Version 2.1
+
+Version 2.1 makes the default settings accurate, not only converging, and states the economy in Aiyagari's units.
+
+- **Accurate defaults.** Version 2.0's medium level understated the interest rate by up to 0.009 percentage points in both toolkits, because both interpolated the household's rule linearly; the toolkits agreed with each other because they shared the error. The medium level now interpolates HARK's rule cubically and solves dolo's on 800 points, with its kink restored, and puts both populations on one grid of 4,000 points in levels. Each is within 0.0006 percentage points of the converged solution in every cell ([`table-ii/accuracy.md`](table-ii/accuracy.md)). Version 2.0's levels remain as `LEVELS_2_0`.
+- **Aiyagari's normalization.** The labor endowment is divided by its mean, as Aiyagari states it, so labor supply is one. Rates, the wage and every share are unchanged; capital and the other levels are smaller by the old mean endowment, 1.0227 at the baseline (`Calibration.normalize_labor_endowment`). The chain reproduces Aiyagari's Table I in every cell (`tests/test_chain.py`).
+- **A converged solution for every cell.** `table-ii/reference-converged.json` records the reference solution for all 24 cells, and `table-ii/accuracy.md` measures every record against it, Aiyagari's table among them.
+- **How Aiyagari solved it.** [`docs/model.md`](docs/model.md) says how his Working Paper 502 computed Table II, that his table cannot be reproduced from that description, and that every method here converges to one solution, from which his rates lie away.
+- **Each toolkit at its own defaults.** HARK with version 1.1's settings, and DolARK's own route as released (`dolark-environment/as_released.py`: dolark's `find_steady_state`, the rule and the population on one evenly spaced grid), are recorded beside the rest. On the first DolARK notebook's grid, DolARK as released understates the interest rate by up to 1.17 percentage points.
+
+At the baseline the quoted numbers do not change at the precision quoted, except capital, which is in Aiyagari's units: 5.65 (5.78 before).
 
 ## What Changed in Version 2.0
 
@@ -55,8 +67,8 @@ The executed notebooks appear in `results/`, and the regenerated baseline figure
 Requires [uv](https://docs.astral.sh/uv/getting-started/installation/) and git. CI uses uv 0.12.19; an older uv may not be able to download Python 3.14.7 (uv 0.9 cannot).
 
 ```bash
-./reproduce.sh       # full reproduction, both notebooks (about 25 minutes on one core)
-./reproduce_min.sh   # quick check: solves the baseline with both toolkits and checks it against the committed numbers (about a minute)
+./reproduce.sh       # full reproduction, both notebooks (about 90 minutes on one core)
+./reproduce_min.sh   # quick check: solves the baseline with both toolkits and checks it against the committed numbers (about five minutes)
 ```
 
 Both scripts first run `setup_envs.sh`, which builds the environments from the lockfiles; uv downloads Python 3.14.7 and 3.9.23 if they are not already installed.
@@ -92,17 +104,17 @@ The two notebooks need package versions that cannot be installed together. The H
 
 ### Notebooks
 
-- **`AiyagariMarkovHARK.ipynb`**: the economy, step by step, with HARK (about 15 minutes)
+- **`AiyagariMarkovHARK.ipynb`**: the economy, step by step, with HARK (about 40 minutes)
   - States the economy, builds Aiyagari's income chain, and solves the household's problem with HARK's `MarkovConsumerType`
   - Computes the population of households two ways, by simulation and as the stationary distribution, and shows the first version's two numerical errors
   - Finds the equilibrium, and shows it converging as the settings are refined
   - Draws the baseline economy (σ = 0.2, ρ = 0.6, μ = 3) and saves the figures and numbers to `baseline/`
-  - Reproduces all of Table II at the medium level, compares it with Aiyagari's and DolARK's, and ends with exercises
+  - Reproduces all of Table II at the low level, compares it with the converged solution, Aiyagari's and DolARK's, and ends with exercises
 
-- **`AiyagariDolARK.ipynb`**: the same economy with dolo and DolARK (about 10 minutes at its default, low level)
+- **`AiyagariDolARK.ipynb`**: the same economy with dolo and DolARK (about 40 minutes at its default, low level)
   - The household's problem is written in `Aiyagari.yaml` and solved by dolo's time iteration; the population by the REMARK's population code
   - Checks that its income chain is HARK's, finds the baseline equilibrium, and reproduces Table II
-  - Says what the first version of the notebook got wrong, and how much each difference mattered
+  - Says what the first version of the notebook got wrong, how much each difference mattered, and what DolARK's own route gives as released
 
 ### Key Files
 
@@ -111,13 +123,13 @@ The two notebooks need package versions that cannot be installed together. The H
 | `reproduce.sh` | Full reproduction: builds the environments and executes both notebooks into `results/` |
 | `reproduce_min.sh` | Quick check: solves the baseline with the package and checks every number against `baseline/numbers.json`, then with DolARK and checks it against the record and HARK's |
 | `setup_envs.sh` | Builds `.venv-hark` and `.venv-dolark` from their lockfiles and registers their Jupyter kernels |
-| `src/aiyagari1994qje/` | The package: the model (`model.py`), the population code (`population.py`) and the figures (`figures.py`) |
+| `src/aiyagari1994qje/` | The package: the model (`model.py`), the population code (`population.py`), the figures (`figures.py`) and the reference solution (`reference.py`) |
 | `pyproject.toml`, `uv.lock` | The package and the HARK notebook's environment, and the lockfile that pins every version |
-| `dolark-environment/` | The DolARK notebook's environment (`pyproject.toml`, `uv.lock`), its computation packaged (`aiyagari_dolark.py`), and the account of its first version (`first_version.py`) |
+| `dolark-environment/` | The DolARK notebook's environment (`pyproject.toml`, `uv.lock`), its computation packaged (`aiyagari_dolark.py`), DolARK's own route as released (`as_released.py`), and the account of its first version (`first_version.py`) |
 | `Aiyagari.yaml` | The model file that dolo and DolARK read |
-| `table-ii/` | Table II solved by each toolkit at each level, Aiyagari's published table, and `record.py`, which writes them |
+| `table-ii/` | Table II solved by each toolkit at each level and by the converged reference, Aiyagari's published table, `record.py`, which writes them, and `accuracy.md` (from `accuracy.py`), every record against the converged solution |
 | `docs/model.md` | The economy stated exactly, with a register of the conventions that made two solutions differ |
-| `tests/` | Tests: the population code against populations known exactly, in both environments; HARK's rule read back from its export; the README's baseline table against `baseline/numbers.json` |
+| `tests/` | Tests: the income chain against Aiyagari's Table I and the population code against populations known exactly, in both environments; HARK's rule read back from its export; HARK's cubic rule against the reference; the README's baseline table against `baseline/numbers.json` |
 | `Dockerfile` | Container that runs `reproduce.sh` |
 | `binder/environment.yml`, `binder/postBuild` | Binder and REMARK-tooling adapter: installs uv, then builds the environments |
 | `myst.yml`, `.github/workflows/myst-deploy.yml` | Publishes the notebooks as a website on GitHub Pages on every push to `main` |
@@ -133,18 +145,22 @@ Parameters follow the paper: β = 0.96, capital share α = 0.36, depreciation δ
 
 ## Key Results
 
-Across the 24 cells of Table II, compared with Aiyagari's published interest rates:
+Across the 24 cells of Table II, the interest rate compared with the converged solution ([`table-ii/accuracy.md`](table-ii/accuracy.md) has every record, cell by cell):
 
 | Solution | Largest gap | Mean gap |
 |---|---|---|
-| HARK, high level | 0.26 pp | 0.07 pp |
-| DolARK, high level | 0.26 pp | 0.07 pp |
-| HARK, version 1.1's original settings | 0.20 pp | 0.04 pp |
-| DolARK, version 1.1's model file | 1.85 pp | 0.47 pp |
+| Aiyagari (1994), as published | 0.26 pp | 0.071 pp |
+| HARK, version 1.1's settings (the rule on 48 points, the population simulated) | 0.12 pp | 0.037 pp |
+| DolARK as released, on the first DolARK notebook's grid (75 points to 300) | 1.17 pp, and no steady state in one cell | 0.54 pp |
+| DolARK as released, on 400 points to 150 | 0.027 pp | 0.016 pp |
+| HARK, medium level (the default) | 0.00003 pp | 0.00001 pp |
+| dolo, medium level (the default) | 0.00052 pp | 0.00020 pp |
+| HARK, high level | 0.00003 pp | 0.00001 pp |
+| dolo, high level | 0.00010 pp | 0.00004 pp |
 
-The converged gaps are largest where income is most persistent and most volatile and households most averse to risk (σ = 0.4, ρ = 0.9, μ = 5), where Aiyagari's interest rates are lower than the converged ones. The original settings' table was closer to Aiyagari's than the converged one, by its mean gap: agreement with a published table is not evidence of accuracy.
+Aiyagari's gaps are largest where income is most persistent and most volatile and households most averse to risk (σ = 0.4, ρ = 0.9, μ = 5), where his interest rate is lower than the converged one; where income is least persistent his rates are higher. How he computed them, and why they cannot be reproduced from his description, is in [`docs/model.md`](docs/model.md). Each toolkit at its own defaults does worse than the REMARK's levels: HARK with version 1.1's settings because of a coarse rule and a short simulation, whose errors partly cancel, and DolARK as released because its population lies on the rule's evenly spaced grid. Agreement with a published table is not evidence of accuracy: version 1.1's HARK table was closer to Aiyagari's than the converged one, by its mean gap.
 
-HARK and DolARK agree with each other far more closely than either agrees with Aiyagari: their interest rates differ by at most 0.017 percentage points at the low level, 0.0032 at the medium level and 0.00024 at the high level. HARK's medium level is within 0.009 percentage points of its high level in every cell. Their agreement overstates their accuracy at the medium level. Against a solution independent of both (`src/aiyagari1994qje/reference.py`), both understate the interest rate there, by up to 0.0076 percentage points in the three cells measured, because both interpolate the rule linearly. At the high level the error is under 0.0005 in those cells, and HARK's `cubic_interpolation` setting removes it ([`docs/model.md`](docs/model.md)). Aiyagari's saving rate is $\delta\alpha/(r + \delta)$ at his interest rate in every cell, rounded, so his table holds one number per cell.
+Version 2.0's medium level shows why a converged solution is needed: there HARK and DolARK agreed to 0.0032 percentage points, but both understated the interest rate by up to 0.009, because both interpolated the rule linearly. Aiyagari's saving rate is $\delta\alpha/(r + \delta)$ at his interest rate in every cell, rounded, so his table holds one number per cell.
 
 ### The Baseline Economy
 
@@ -160,7 +176,7 @@ At the baseline calibration (σ = 0.2, ρ = 0.6, μ = 3), at the medium level, f
 | Share of households at the borrowing constraint | 0.34% |
 | Average marginal propensity to consume | 0.055 |
 
-The labor endowment is not normalized: labor supply L, the chain's mean endowment, is 1.02, and capital and the wage are levels for a population of mass one. `numbers.json` also records the economy actually solved (the chain, with its moments), the settings, and the diagnostics.
+The labor endowment is normalized to a mean of one, as Aiyagari's is: labor supply L is one, and capital and the wage are levels for a population of mass one. `numbers.json` also records the economy actually solved (the chain, with its moments), the settings, and the diagnostics.
 
 ### Using the Model in Another Program: the `aiyagari1994qje` Package
 
@@ -173,17 +189,17 @@ pip install "aiyagari1994qje @ git+https://github.com/econ-ark/Aiyagari1994QJE@<
 ```python
 from aiyagari1994qje import Calibration, LEVELS, solve_equilibrium, plot_capital_market
 
-eq = solve_equilibrium(Calibration())   # Aiyagari's baseline, at the medium level; about half a minute
+eq = solve_equilibrium(Calibration())   # Aiyagari's baseline, at the medium level; about two minutes
 eq.interest_rate, eq.saving_rate_from_capital, eq.capital, eq.gini
 eq.numbers()                            # everything in baseline/numbers.json
 eq.diagnostics()                        # Euler equation errors, market residuals, shares beyond the grids
-plot_capital_market(eq, ax)             # draws on a matplotlib Axes; about a minute
+plot_capital_market(eq, ax)             # draws on a matplotlib Axes; solves at 48 interest rates, about ten minutes
 
-solve_equilibrium(Calibration(), settings=LEVELS["high"])       # converged further; about a minute
+solve_equilibrium(Calibration(), settings=LEVELS["high"])       # converged further; about two minutes
 solve_equilibrium(Calibration(), settings=LEVELS["original"])   # version 1.1's settings, number for number
 ```
 
-`Calibration` takes any of the paper's parameters, for example `Calibration(income_standard_deviation=0.4, income_persistence=0.9, relative_risk_aversion=5)`; `Settings` takes the method's choices: the grid of HARK's rule, how the population is computed (`"histogram"` or `"simulation"`), the population's grid, and the simulation's seed. The steps of the computation are public too, for showing them one at a time: `tauchen_chain`, `make_households` (a HARK `MarkovConsumerType`), `solve_households`, `stationary_population`, `simulate`, `capital_supply` and `capital_demand`; `aiyagari1994qje.population` computes a stationary population from any toolkit's rule, and `eq.rule()` writes HARK's rule out as data, which `aiyagari1994qje.evaluate_rule` evaluates without HARK. The plotting functions only draw on the Axes they are given; they set no styles and neither save nor show a figure. `table_ii()` recomputes all of Table II, in about ten minutes at the medium level.
+`Calibration` takes any of the paper's parameters, for example `Calibration(income_standard_deviation=0.4, income_persistence=0.9, relative_risk_aversion=5)`; `Settings` takes the method's choices: the grid of HARK's rule and whether it is interpolated cubically (`cubic_interpolation`), how the population is computed (`"histogram"` or `"simulation"`), the population's grid and its units (`histogram_units`), and the simulation's seed. The steps of the computation are public too, for showing them one at a time: `tauchen_chain`, `make_households` (a HARK `MarkovConsumerType`), `solve_households`, `stationary_population`, `simulate`, `capital_supply` and `capital_demand`; `aiyagari1994qje.population` computes a stationary population from any toolkit's rule, and `eq.rule()` writes a linearly interpolated HARK rule out as data (`cubic_interpolation=False`, as in `LEVELS["original"]` and `LEVELS_2_0`), which `aiyagari1994qje.evaluate_rule` evaluates without HARK. The plotting functions only draw on the Axes they are given; they set no styles and neither save nor show a figure. `table_ii()` recomputes all of Table II, in about 50 minutes at the medium level. These times are for one core of a 2012 Intel Xeon (E5-2630); a recent machine is faster.
 
 The package's dependencies are ranges (`econ-ark>=0.17`, `numpy>=2`, and current `scipy`, `matplotlib` and `sympy`), so it fits into other projects' environments. With econ-ark 0.17.2 it returns exactly the notebook's numbers: CI installs it with pip on Python 3.11 to 3.14 and checks every number against `baseline/numbers.json`.
 
@@ -205,7 +221,7 @@ On every release, the full CI run regenerates `baseline/` in Docker and checks t
 
 ## The Results of Record
 
-`table-ii/` holds Table II solved cell by cell by each toolkit at each level, each file written by `table-ii/record.py` with each cell's numbers and diagnostics, the commit, the versions, the machine and each cell's duration; [`table-ii/README.md`](table-ii/README.md) says what they establish. The notebooks read them to compare one toolkit with the other.
+`table-ii/` holds Table II solved cell by cell by each toolkit at each level, by DolARK's own route as released, and by the converged reference solution, each file written by `table-ii/record.py` with each cell's numbers and diagnostics, the commit, the versions, the machine and each cell's duration. [`table-ii/accuracy.md`](table-ii/accuracy.md) measures each against the converged solution, and [`table-ii/README.md`](table-ii/README.md) says what they establish. The notebooks read them to compare one toolkit with the other.
 
 ## Preparing for a Comparison of Toolkits
 
@@ -216,7 +232,7 @@ The REMARK is arranged so that a comparison of toolkits' solutions, such as thos
 - **The economy actually solved** recorded with each solution: the chain and its moments;
 - **The parameters apart from the settings**, and named levels of settings that converge;
 - **One population code for every toolkit**, on a grid of its own, so that toolkits differ only by their rules;
-- **Diagnostics that need no reference solution**, and a high-level record from two toolkits that agree to within its tolerance;
+- **Diagnostics that need no reference solution**, and a converged reference solution for every member, against which every record is measured;
 - **A register of conventions** that made two solutions differ ([`docs/model.md`](docs/model.md)).
 
 Still open for such a comparison: whether its canonical income process is the AR(1) or Aiyagari's stated chain, which are different economies.
@@ -243,16 +259,16 @@ Still open for such a comparison: whether its canonical income process is the AR
 ### Solution Methods
 
 - **Income**: Aiyagari's seven-state Tauchen chain, built identically for both toolkits
-- **Household problem**: HARK's `MarkovConsumerType` (endogenous grid method), with the wage normalized to one; dolo's time iteration, with linear interpolation on a grid dense near the borrowing limit
+- **Household problem**: HARK's `MarkovConsumerType` (endogenous grid method, cubic interpolation), with the wage normalized to one; dolo's time iteration, with linear interpolation on a grid dense near the borrowing limit and the kink restored; and the reference solution, the endogenous grid method in plain numpy on 4,000 points
 - **Population**: the stationary distribution on a grid of end-of-period assets of its own, by Young's (2010) lottery, solved directly; the same code for both toolkits. The original settings simulate 1,000 households for 1,000 periods instead
-- **Equilibrium**: Brent's method (`scipy.optimize.brentq`), on the interest factor (HARK) or on capital (DolARK)
+- **Equilibrium**: Brent's method (`scipy.optimize.brentq`), on the interest factor (HARK), on capital (DolARK) or on the interest rate (the reference)
 
 ### System Requirements
 
-- Version 1.1 was tested on macOS (Apple silicon), with uv and through the conda adapter, and on Linux through the `Dockerfile`; version 2.0 was run on Linux (x86-64) with uv and through the `Dockerfile`, and CI builds its Docker image on every push and runs it on release tags. Run times quoted are for one core of a recent machine; Binder's machines are slower and vary
+- Version 1.1 was tested on macOS (Apple silicon), with uv and through the conda adapter, and on Linux through the `Dockerfile`; versions 2.0 and 2.1 were run on Linux (x86-64) with uv and through the `Dockerfile`, and CI builds its Docker image on every push and runs it on release tags. Run times quoted are for one core of the 2012 Intel Xeon (E5-2630) on which version 2.1 was run; a recent machine is faster, and Binder's machines are slower and vary
 - About 1.4 GB of disk for the two environments, plus about 100 MB for Python 3.14.7 if uv downloads it
 - The Jupyter kernels are registered single-threaded (`OMP_NUM_THREADS=1` and similar). With a thread per core, the DolARK notebook ran nearly three times slower on a Mac and did not finish in an hour on Binder, whose sessions get one CPU but see every core of the host
-- `table-ii/record.py` solves the 24 cells in parallel, one core each; dolo's high level needs about 2 GB of memory per process
+- `table-ii/record.py` solves the 24 cells in parallel, one core each; dolo's high level needs about 1 GB of memory per process
 
 ## Troubleshooting
 
@@ -270,7 +286,7 @@ If you use this implementation, please cite:
   author = {Edwards, Adam},
   title = {Aiyagari (1994QJE): Uninsured Idiosyncratic Risk and Aggregate Saving - Computational Implementation},
   url = {https://github.com/econ-ark/Aiyagari1994QJE},
-  version = {2.0.0},
+  version = {2.1.0},
   year = {2024}
 }
 ```
