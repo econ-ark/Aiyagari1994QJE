@@ -1,7 +1,9 @@
 # Table II: the results of record
 
 Aiyagari's (1994) Table II solved cell by cell, by two toolkits at named levels of settings, by DolARK's own route
-as released, and by a converged reference solution, beside his published table. Each file but `aiyagari-1994.json`
+as released, and by a converged reference solution, beside his published table. Each of these solves the economy by
+Aiyagari's method, his seven-state Tauchen chain for the AR(1). Two more records solve the AR(1) itself, with
+Rouwenhorst's chain refined. Each file but `aiyagari-1994.json`
 and `accuracy.md` was written by `record.py`, which solves the 24 cells in parallel, each in its own single-threaded
 process:
 
@@ -9,7 +11,7 @@ process:
 .venv-hark/bin/python   table-ii/record.py hark   original|low|medium|high   [--processes N]
 .venv-dolark/bin/python table-ii/record.py dolark low|medium|high            [--processes N]
 .venv-dolark/bin/python table-ii/record.py dolark-as-released original|fine  [--processes N]
-.venv-hark/bin/python   table-ii/record.py reference converged               [--processes N]
+.venv-hark/bin/python   table-ii/record.py reference converged|ar1|ar1-15    [--processes N]
 python3 table-ii/accuracy.py                                                 # writes accuracy.md
 ```
 
@@ -20,8 +22,10 @@ python3 table-ii/accuracy.py                                                 # w
 | `hark-low.json`, `hark-medium.json`, `hark-high.json` | HARK at the package's levels (`aiyagari1994qje.LEVELS`): the rule interpolated cubically, the population as the stationary histogram on a grid in levels |
 | `dolark-low.json`, `dolark-medium.json`, `dolark-high.json` | dolo and DolARK at the levels of `dolark-environment/aiyagari_dolark.py`, with the kink restored and the same population code and grids |
 | `dolark-as-released-original.json`, `dolark-as-released-fine.json` | DolARK's own route as released (`dolark-environment/as_released.py`): `find_steady_state`, the rule and the population on one evenly spaced grid, 75 points to 300 (the first DolARK notebook's) or 400 points to 150 |
-| `reference-converged.json` | The converged solution, `aiyagari1994qje.reference`: the rule on 4,000 points in levels, the population on 6,000, the interest rate to 1e-12 |
-| `accuracy.md` | Every record above against the converged solution, written by `accuracy.py` |
+| `reference-converged.json` | The converged solution of Aiyagari's method, `aiyagari1994qje.reference` on his chain: the rule on 4,000 points in levels, the population on 6,000, the interest rate to 1e-12 |
+| `reference-ar1.json` | The AR(1)'s own answer: the same reference with Rouwenhorst's chain at 21 states in place of Aiyagari's, and the population on 4,000 points |
+| `reference-ar1-15.json` | The same at 15 states, to show how far 21 states is from the limit |
+| `accuracy.md` | Every record above against the converged solution, and his method against the AR(1)'s own answer, written by `accuracy.py` |
 
 Each cell records the equilibrium interest rate, wage, capital and labor supply; capital relative to its
 complete-markets level; the saving rate both ways (δK/Y and 1 − C/Y); the wealth Gini, the shares of the richest 1,
@@ -59,6 +63,10 @@ share the same.
   other 16, most where income is most persistent and volatile and households most averse to risk. His saving rates
   are δα/(r + δ) at his interest rates, rounded, in every cell. Why his numbers differ is in
   [`../docs/model.md`](../docs/model.md), "How Aiyagari solved it".
+- **Aiyagari's method understates the AR(1)'s interest rate.** Against the AR(1)'s own answer (`reference-ar1.json`),
+  his method's converged solution is lower in every cell, by 0.12 percentage points on average and up to 0.74 (σ =
+  0.4, ρ = 0.9, μ = 5), and his published table by up to 1.00. His chain's standard deviation exceeds the AR(1)'s
+  most where income is persistent, so households save against more risk than the AR(1) has.
 - **The diagnostics are clean.** At the medium level, HARK's largest Euler equation error is 0.05 percent and dolo's
   0.16 percent; HARK's goods-market residual is below 1e-10 and dolo's below 3e-6; and no household lies beyond
   either grid.
@@ -77,4 +85,8 @@ share the same.
   (econ-ark/HARK#1858 fixed that).
 - **Why Aiyagari's numbers differ.** His Working Paper 502 describes his method, but a reimplementation from that
   description does not reproduce his table (`docs/model.md`).
-- **Anything about the AR(1) economy.** Every cell is the seven-state chain's economy, as Aiyagari's table is.
+- **The AR(1)'s answer exactly.** `reference-ar1.json` is Rouwenhorst's chain at 21 states, with the population on
+  4,000 points. From 15 states to 21 its rate changes by at most 0.013 percentage points, in the riskiest cell, and
+  the error falls as about one over the number of states. So at 21 states the rate is within about 0.03 percentage
+  points of its limit there, and 0.013 in the other cells. Its share at the borrowing limit converges less evenly: at
+  σ = 0.2, ρ = 0.9, μ = 3 it moves between about 2.0 and 2.3 percent as states are added from 11 to 31.

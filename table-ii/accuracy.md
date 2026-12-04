@@ -1,5 +1,7 @@
 # Table II's records against the converged solution
 
+Every record here solves the economy by Aiyagari's method, his seven-state chain for the AR(1); the last section measures that method against the AR(1)'s own answer.
+
 Written by `table-ii/accuracy.py` from the records in this folder. The converged solution is `reference-converged.json`: `aiyagari1994qje.reference`, the rule on 4,000 points, the population on 6,000 and the interest rate to 1e-12, within about 0.0001 percentage points of the limit that every method approaches. Differences are each record's value minus the converged one: in percentage points for the interest rate, as fractions for the others.
 
 ## Each record, over the 24 cells
@@ -62,3 +64,38 @@ The converged rate in percent, then each record's difference from it in percenta
 | 0.4 | 0.9 | 1 | 3.3966 | -0.09125 | -0.00187 | -0.18148 | -0.01030 | -0.00001 | +0.00000 | +0.00000 | -0.00146 | -0.00008 | -0.00002 |
 | 0.4 | 0.9 | 3 | 1.5150 | -0.22558 | -0.01399 | -0.37066 | -0.02267 | -0.00003 | +0.00001 | +0.00001 | -0.00410 | -0.00023 | -0.00005 |
 | 0.4 | 0.9 | 5 | -0.0855 | -0.26013 | -0.02388 | failed | -0.02547 | +0.00004 | +0.00002 | +0.00002 | -0.00443 | -0.00031 | -0.00006 |
+
+## The AR(1)'s own answer
+
+The economy's income process is the AR(1) of Aiyagari's equation (9); his seven-state Tauchen chain is his method of solving it, and Table II, his and every record above, is that method's answer. `reference-ar1.json` solves the AR(1) itself: the same reference, with Rouwenhorst's chain at 21 states, whose standard deviation and autocorrelation are the AR(1)'s, in place of his chain. Below, his method converged (`reference-converged.json`) and as published, each minus the AR(1)'s interest rate, in percentage points.
+
+Over the 24 cells: his method, converged, differs from the AR(1)'s rate by up to -0.7438 (mean absolute 0.1247); his published table by up to -1.0039 (mean absolute 0.1909).
+
+How far 21 states is from the AR(1)'s limit: from 15 states (`reference-ar1-15.json`) to 21 the rate changes by at most 0.0129 percentage points. The rate's error falls about as one over the number of states, so at 21 states it is about 2.5 times that change. The share at the limit converges less evenly, because whether households with no assets in a state are at the limit turns on where the state falls relative to the kink.
+
+| σ | ρ | μ | AR(1), percent | his method, converged | Aiyagari (1994) | 15 states | share at the limit: AR(1) | his method |
+|---|---|---|---|---|---|---|---|---|
+| 0.2 | 0.0 | 1 | 4.1468 | -0.0018 | +0.0198 | +0.0000 | 0.0012 | 0.0013 |
+| 0.2 | 0.0 | 3 | 4.0945 | -0.0063 | +0.0511 | +0.0001 | 0.0008 | 0.0008 |
+| 0.2 | 0.0 | 5 | 4.0264 | -0.0122 | +0.0594 | +0.0001 | 0.0004 | 0.0004 |
+| 0.2 | 0.3 | 1 | 4.1307 | -0.0035 | +0.0058 | +0.0000 | 0.0024 | 0.0026 |
+| 0.2 | 0.3 | 3 | 4.0361 | -0.0124 | +0.0071 | +0.0001 | 0.0013 | 0.0014 |
+| 0.2 | 0.3 | 5 | 3.9145 | -0.0235 | -0.0091 | +0.0002 | 0.0005 | 0.0006 |
+| 0.2 | 0.6 | 1 | 4.0964 | -0.0092 | -0.0052 | +0.0001 | 0.0058 | 0.0068 |
+| 0.2 | 0.6 | 3 | 3.9116 | -0.0331 | -0.0349 | +0.0002 | 0.0031 | 0.0034 |
+| 0.2 | 0.6 | 5 | 3.6789 | -0.0613 | -0.0932 | +0.0006 | 0.0012 | 0.0009 |
+| 0.2 | 0.9 | 1 | 4.0094 | -0.0559 | -0.0789 | +0.0000 | 0.0394 | 0.0512 |
+| 0.2 | 0.9 | 3 | 3.5787 | -0.2059 | -0.2884 | +0.0004 | 0.0231 | 0.0273 |
+| 0.2 | 0.9 | 5 | 3.0420 | -0.3658 | -0.5160 | +0.0017 | 0.0097 | 0.0079 |
+| 0.4 | 0.0 | 1 | 4.0696 | -0.0098 | -0.0047 | +0.0003 | 0.0024 | 0.0026 |
+| 0.4 | 0.0 | 3 | 3.8195 | -0.0343 | -0.0379 | +0.0011 | 0.0008 | 0.0008 |
+| 0.4 | 0.0 | 5 | 3.5137 | -0.0619 | -0.0960 | +0.0020 | 0.0001 | 0.0001 |
+| 0.4 | 0.3 | 1 | 3.9940 | -0.0180 | -0.0386 | +0.0004 | 0.0044 | 0.0049 |
+| 0.4 | 0.3 | 3 | 3.5549 | -0.0616 | -0.1361 | +0.0015 | 0.0010 | 0.0011 |
+| 0.4 | 0.3 | 5 | 3.0430 | -0.1046 | -0.2398 | +0.0028 | 0.0001 | 0.0001 |
+| 0.4 | 0.6 | 1 | 3.8467 | -0.0430 | -0.0900 | +0.0006 | 0.0102 | 0.0117 |
+| 0.4 | 0.6 | 3 | 3.0539 | -0.1375 | -0.2704 | +0.0023 | 0.0020 | 0.0015 |
+| 0.4 | 0.6 | 5 | 2.2078 | -0.2087 | -0.4008 | +0.0052 | 0.0002 | 0.0002 |
+| 0.4 | 0.9 | 1 | 3.5866 | -0.1900 | -0.2812 | +0.0007 | 0.0578 | 0.0710 |
+| 0.4 | 0.9 | 3 | 2.1033 | -0.5883 | -0.8139 | +0.0038 | 0.0144 | 0.0110 |
+| 0.4 | 0.9 | 5 | 0.6583 | -0.7438 | -1.0039 | +0.0129 | 0.0020 | 0.0011 |

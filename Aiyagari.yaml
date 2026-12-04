@@ -7,8 +7,9 @@
 # What changed in version 2.0, each of which moved Table II (the notebook says by how much):
 #   - the Euler equation is the CRRA one, 1 - β(1+r') (c'/c)^(-θ). Until then it was written
 #     1 - (β(1+r'))^(1/θ) c/c', which is the same equation only when θ = 1;
-#   - the income process is Aiyagari's own seven-state Tauchen chain, written out below for the baseline
-#     (σ = 0.2, ρ = 0.6). Until then it was a VAR1, which dolo turns into a three-state Rouwenhorst chain;
+#   - the income process, the AR(1) of Aiyagari's equation (9), is discretized as he discretized it, by his
+#     seven-state Tauchen chain, written out below for the baseline (σ = 0.2, ρ = 0.6). Until then the AR(1)
+#     was given as a VAR1, which dolo discretizes as a three-state Rouwenhorst chain;
 #   - the household's rule is solved on a grid that is dense near the borrowing limit, with linear
 #     interpolation, where it was 75 evenly spaced points up to 300 with cubic interpolation. The
 #     population is no longer computed on this grid at all: the notebook computes it on a grid of its
@@ -54,9 +55,9 @@ exogenous:
     r, w: !ConstantProcess
         μ: [r, w]
 
-    # Aiyagari's income process at the baseline: log labor endowment in each state, and the
-    # probability of each state next year from each state this year (Tauchen's method, 7 states,
-    # the outermost 3 unconditional standard deviations out). The log endowments are shifted so that
+    # Aiyagari's discretization of the AR(1) at the baseline, a method: log labor endowment in each
+    # state, and the probability of each state next year from each state this year (Tauchen's method,
+    # 7 states, the outermost 3 unconditional standard deviations out). The log endowments are shifted so that
     # the mean endowment is one, as Aiyagari's is, and labor supply L is one (since version 2.1)
     e: !MarkovChain
         values: [[-0.6224699341376336], [-0.42246993413763356], [-0.22246993413763352], [-0.02246993413763352], [0.17753006586236655], [0.3775300658623666], [0.5775300658623665]]
