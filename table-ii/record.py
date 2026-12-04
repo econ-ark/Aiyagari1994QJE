@@ -10,8 +10,8 @@ low, medium, high); dolark with dolark-environment/aiyagari_dolark.py at its own
 high); reference with aiyagari1994qje.reference, the rule on 4,000 points in levels, the population on 6,000, the
 interest rate to 1e-12, at two levels: "converged", Aiyagari's discretization of the AR(1) (Tauchen's method, 7 states,
 3 standard deviations), so the converged solution of his method; "ar1", Rouwenhorst's chain with AR1_STATES states,
-so the AR(1) itself (the economy his equation (9) states); and "ar1-15", the same with 15 states, to show how far
-"ar1" is from its limit; dolark-as-released with
+so the AR(1) itself (the economy his equation (9) states), with the population on 4,000 points; and "ar1-15", the
+same with 15 states, to show how far "ar1" is from its limit; dolark-as-released with
 DolARK's own route, find_steady_state (dolark-environment/as_released.py, its LEVELS: original, fine). Each cell is solved in its own single-threaded process. The file records, beside each cell's
 numbers, the commit and whether the tree was dirty, the versions, the machine and each cell's duration:
 a duration is read with its machine beside it.
@@ -34,11 +34,14 @@ CELLS = [(s, r, m) for s in (0.2, 0.4) for r in (0.0, 0.3, 0.6, 0.9) for m in (1
 
 # The reference's levels: the chain that discretizes the AR(1). The number of Rouwenhorst states for "ar1" is where the
 # answers stop moving (docs/model.md, "The AR(1)'s own answer").
-AR1_STATES = 21  # the population's sparse direct solve takes about 6 GB a cell at 31 states, and hours
+# The population's sparse direct solve fills in steeply once states times points pass about 90,000: at 21 states, one
+# solve takes 2.7 s on 4,000 points and 88 s on 6,000. So the AR(1)'s levels put the population on 4,000 points, the
+# medium level's grid, whose error in the interest rate is a few hundred-thousandths of a percentage point.
+AR1_STATES = 21
 REFERENCE_LEVELS = {
     "converged": dict(states=7, bound=3.0, discretization="tauchen"),
-    "ar1": dict(states=AR1_STATES, discretization="rouwenhorst"),
-    "ar1-15": dict(states=15, discretization="rouwenhorst"),
+    "ar1": dict(states=AR1_STATES, discretization="rouwenhorst", population_points=4000),
+    "ar1-15": dict(states=15, discretization="rouwenhorst", population_points=4000),
 }
 
 

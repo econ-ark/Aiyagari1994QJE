@@ -27,8 +27,9 @@ the interest rate by under 0.000005 percentage points, and the population's grid
 its limit. Against it, the toolkits' linearly interpolated rules at the medium level understate the interest rate by
 up to 0.0076 percentage points (docs/model.md, "A register of conventions").
 
-The population's sparse direct solve needs memory and time that grow steeply with the number of states: about 2 GB a
-cell at 21 states, up to 12 GB at 31, and over 19 GB at 61.
+The population's sparse direct solve fills in steeply once the number of states times the population's points
+passes about 90,000: at 21 states one solve takes 2.7 s and 1 GB on 4,000 points, and 88 s and 3 GB on 6,000; at 31
+states on 6,000 points a cell needs up to 12 GB.
 """
 
 import numpy as np
