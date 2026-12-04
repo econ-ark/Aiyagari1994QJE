@@ -2,15 +2,16 @@
 
     .venv-hark/bin/python   table-ii/record.py hark high      [--processes N]
     .venv-dolark/bin/python table-ii/record.py dolark high    [--processes N]
-    .venv-hark/bin/python   table-ii/record.py reference converged|ar1
+    .venv-hark/bin/python   table-ii/record.py reference converged|ar1|ar1-21
     .venv-dolark/bin/python table-ii/record.py dolark-as-released original|fine
 
 hark solves with the package aiyagari1994qje at the level's Settings (aiyagari1994qje.LEVELS: original,
 low, medium, high); dolark with dolark-environment/aiyagari_dolark.py at its own LEVELS (low, medium,
 high); reference with aiyagari1994qje.reference, the rule on 4,000 points in levels, the population on 6,000, the
 interest rate to 1e-12, at two levels: "converged", Aiyagari's discretization of the AR(1) (Tauchen's method, 7 states,
-3 standard deviations), so the converged solution of his method; and "ar1", Rouwenhorst's chain with AR1_STATES states,
-so the AR(1) itself (the economy his equation (9) states); dolark-as-released with
+3 standard deviations), so the converged solution of his method; "ar1", Rouwenhorst's chain with AR1_STATES states,
+so the AR(1) itself (the economy his equation (9) states); and "ar1-21", the same with 21 states, to show how far
+"ar1" is from its limit; dolark-as-released with
 DolARK's own route, find_steady_state (dolark-environment/as_released.py, its LEVELS: original, fine). Each cell is solved in its own single-threaded process. The file records, beside each cell's
 numbers, the commit and whether the tree was dirty, the versions, the machine and each cell's duration:
 a duration is read with its machine beside it.
@@ -37,6 +38,7 @@ AR1_STATES = 31
 REFERENCE_LEVELS = {
     "converged": dict(states=7, bound=3.0, discretization="tauchen"),
     "ar1": dict(states=AR1_STATES, discretization="rouwenhorst"),
+    "ar1-21": dict(states=21, discretization="rouwenhorst"),
 }
 
 
