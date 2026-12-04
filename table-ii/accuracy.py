@@ -42,7 +42,9 @@ def ar1_section(converged):
         return []
     states = json.load(open(path))["settings"]["states"]
     ar1, published = cells("reference-ar1"), cells("aiyagari-1994")
-    coarser = cells("reference-ar1-21") if os.path.exists(os.path.join(HERE, "reference-ar1-21.json")) else {}
+    coarse_path = os.path.join(HERE, "reference-ar1-15.json")
+    coarser = cells("reference-ar1-15") if os.path.exists(coarse_path) else {}
+    fewer = json.load(open(coarse_path))["settings"]["states"] if coarser else None
     pp = lambda a, b: 100 * (a["interest_rate"] - b["interest_rate"])
     method = [pp(converged[c], ar1[c]) for c in ar1]
     his = [pp(published[c], ar1[c]) for c in ar1]
@@ -58,13 +60,13 @@ def ar1_section(converged):
              f"to {max(his, key=abs):+.4f} (mean absolute {sum(map(abs, his)) / len(his):.4f})."]
     if coarser:
         change = [pp(ar1[c], coarser[c]) for c in ar1 if c in coarser]
-        lines += ["", f"How far {states} states is from the AR(1)'s limit: from 21 states (`reference-ar1-21.json`) to "
+        lines += ["", f"How far {states} states is from the AR(1)'s limit: from {fewer} states (`reference-ar1-15.json`) to "
                   f"{states} the rate changes by at most {max(map(abs, change)):.4f} percentage points. The rate's error "
                   f"falls about as one over the number of states, so at {states} states it is about "
-                  f"{21 / (states - 21):.1f} times that change. The share at the limit converges less evenly, because "
+                  f"{fewer / (states - fewer):.1f} times that change. The share at the limit converges less evenly, because "
                   f"whether households with no assets in a state are at the limit turns on where the state falls "
                   f"relative to the kink."]
-    lines += ["", "| σ | ρ | μ | AR(1), percent | his method, converged | Aiyagari (1994) | 21 states | "
+    lines += ["", f"| σ | ρ | μ | AR(1), percent | his method, converged | Aiyagari (1994) | {fewer or 'fewer'} states | "
               "share at the limit: AR(1) | his method |", "|---|---|---|---|---|---|---|---|---|"]
     for c in sorted(ar1):
         lines.append(f"| {c[0]} | {c[1]} | {c[2]} | {100 * ar1[c]['interest_rate']:.4f} | {pp(converged[c], ar1[c]):+.4f} | "

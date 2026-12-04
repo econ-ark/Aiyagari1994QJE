@@ -20,15 +20,15 @@ version 2.0's economy, whose mean endowment is about 1.02). The population is th
     hh = Household(sigma=0.2, rho=0.6, mu=3).solve(r, w)   # the rule at prices (r, w)
     hh.next_assets(a, j)                                    # end-of-period assets of a household arriving with a in state j
     eq = solve_equilibrium(0.2, 0.6, 3)                     # about a minute at the defaults
-    eq = solve_equilibrium(0.2, 0.9, 3, states=31, discretization="rouwenhorst")   # the AR(1) itself
+    eq = solve_equilibrium(0.2, 0.9, 3, states=21, discretization="rouwenhorst")   # the AR(1) itself
 
 Measured on 2026-11-25 at three cells of Table II, at fixed prices: doubling the rule's points from 4,000 to 8,000 moves
 the interest rate by under 0.000005 percentage points, and the population's grid of 6,000 points is within 0.000015 of
 its limit. Against it, the toolkits' linearly interpolated rules at the medium level understate the interest rate by
 up to 0.0076 percentage points (docs/model.md, "A register of conventions").
 
-The population's sparse direct solve needs memory that grows steeply with the number of states: about 3 GB at 31
-states, and over 19 GB at 61.
+The population's sparse direct solve needs memory and time that grow steeply with the number of states: about 2 GB a
+cell at 21 states, up to 12 GB at 31, and over 19 GB at 61.
 """
 
 import numpy as np
