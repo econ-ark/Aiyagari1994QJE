@@ -2,13 +2,15 @@
 
     .venv-hark/bin/python   table-ii/record.py hark high      [--processes N]
     .venv-dolark/bin/python table-ii/record.py dolark high    [--processes N]
-    .venv-hark/bin/python   table-ii/record.py reference converged
+    .venv-hark/bin/python   table-ii/record.py reference converged|ar1
     .venv-dolark/bin/python table-ii/record.py dolark-as-released original|fine
 
 hark solves with the package aiyagari1994qje at the level's Settings (aiyagari1994qje.LEVELS: original,
 low, medium, high); dolark with dolark-environment/aiyagari_dolark.py at its own LEVELS (low, medium,
-high); reference with aiyagari1994qje.reference at its defaults, the converged solution (level "converged":
-the rule on 4,000 points in levels, the population on 6,000, the interest rate to 1e-12); dolark-as-released with
+high); reference with aiyagari1994qje.reference, the rule on 4,000 points in levels, the population on 6,000, the
+interest rate to 1e-12, at two levels: "converged", Aiyagari's discretization of the AR(1) (Tauchen's method, 7 states,
+3 standard deviations), so the converged solution of his method; and "ar1", Rouwenhorst's chain with AR1_STATES states,
+so the AR(1) itself (the economy his equation (9) states); dolark-as-released with
 DolARK's own route, find_steady_state (dolark-environment/as_released.py, its LEVELS: original, fine). Each cell is solved in its own single-threaded process. The file records, beside each cell's
 numbers, the commit and whether the tree was dirty, the versions, the machine and each cell's duration:
 a duration is read with its machine beside it.
@@ -28,6 +30,14 @@ for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMB
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 CELLS = [(s, r, m) for s in (0.2, 0.4) for r in (0.0, 0.3, 0.6, 0.9) for m in (1, 3, 5)]
+
+# The reference's levels: the chain that discretizes the AR(1). The number of Rouwenhorst states for "ar1" is where the
+# answers stop moving (docs/model.md, "The AR(1)'s own answer").
+AR1_STATES = 31
+REFERENCE_LEVELS = {
+    "converged": dict(states=7, bound=3.0, discretization="tauchen"),
+    "ar1": dict(states=AR1_STATES, discretization="rouwenhorst"),
+}
 
 
 def solve_hark(cell, level):
@@ -64,13 +74,22 @@ def solve_dolark(cell, level):
     return {k: v for k, v in out.items() if k not in ("sigma", "rho", "mu", "level", "settings")}
 
 
+def _moments(x, P, labor):
+    import numpy as np
+    pi = np.linalg.matrix_power(np.asarray(P).T, 4000)[:, 0]
+    d = x - pi @ x
+    sd = float(np.sqrt(pi @ d**2))
+    return {"states": len(x), "mean_labor_endowment": float(pi @ labor), "standard_deviation_of_log_endowment": sd,
+            "autocorrelation_of_log_endowment": float((pi * d) @ (P @ d)) / sd**2}
+
+
 def solve_reference(cell, level):
     import numpy as np
     from aiyagari1994qje.reference import ALPHA, BETA, DELTA, prices, solve_equilibrium
 
-    assert level == "converged", "the reference has one level, converged"
+    assert level in REFERENCE_LEVELS, f"the reference's levels are {sorted(REFERENCE_LEVELS)}"
     σ, ρ, μ = cell
-    eq = solve_equilibrium(σ, ρ, μ)
+    eq = solve_equilibrium(σ, ρ, μ, **REFERENCE_LEVELS[level])
     r, w, K, L = eq["interest_rate"], eq["wage"], eq["capital"], eq["labor_supply"]
     pop, hh, R = eq["population"], eq["household"], 1 + eq["interest_rate"]
     f = hh.next_assets
@@ -86,6 +105,7 @@ def solve_reference(cell, level):
         "share_of_richest": {f"{round(100 * q)}_percent": pop.share_of_richest(q) for q in (0.01, 0.05, 0.10, 0.20, 0.30)},
         "share_at_borrowing_constraint": pop.mass_at_or_below(0.0),
         "average_marginal_propensity_to_consume": mpc,
+        "chain": _moments(hh.x, hh.P, hh.labor),
         "diagnostics": {"market_clearing_residual": A / K - 1,
                         "share_beyond_the_population_s_grid": pop.mass_beyond_top,
                         "rule_iterations": hh.iterations},
@@ -170,7 +190,7 @@ def main():
                         population="dolo's ergodic_distribution on the rule's grid", root="find_steady_state's")
     else:
         settings = {"rule_points": 4000, "rule_top": 500.0, "population_points": 6000, "population_top": 300.0,
-                    "interest_rate_tolerance": 1e-12}
+                    "interest_rate_tolerance": 1e-12, **REFERENCE_LEVELS[args.level]}
     record = {
         "description": f"Aiyagari (1994), Table II, every cell solved by {args.toolkit} at the level {args.level!r}",
         "toolkit": args.toolkit, "level": args.level, "settings": settings,

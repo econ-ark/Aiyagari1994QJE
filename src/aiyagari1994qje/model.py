@@ -4,15 +4,16 @@ This is the computation of AiyagariMarkovHARK.ipynb, packaged: the same househol
 problem and the same equilibrium search, so that for the same calibration and settings
 it returns the same numbers.
 
-What the economy is (Calibration) is kept apart from how it is solved (Settings). A
-Settings says on which grid HARK solves the household's problem, and how the population
-of households is computed: by simulating them, as the notebook did through version 1.1,
-or as the stationary distribution on a grid of its own (population.py). The two grids
-are unrelated: one is where the rule is computed, the other where households are.
+What the economy is (Calibration) is kept apart from how it is solved (Settings). The
+economy's income process is the AR(1) Aiyagari states; a Settings says how it is discretized
+(by default his seven-state Tauchen chain), on which grid HARK solves the household's problem,
+and how the population of households is computed: by simulating them, as the notebook did
+through version 1.1, or as the stationary distribution on a grid of its own (population.py).
+The two grids are unrelated: one is where the rule is computed, the other where households are.
 
 The steps, each usable on its own:
 
-    x, P = tauchen_chain(n=7, tau=0.6, sigma=0.2)    # the labor endowment process
+    x, P = tauchen_chain(n=7, tau=0.6, sigma=0.2)    # Aiyagari's discretization of the labor endowment's AR(1)
     households = make_households(Calibration(), (x, P))
     capital_supply(households, r, calibration)       # households' assets at interest rate r
     capital_demand(r, calibration, L)                # firms' demand for capital
@@ -22,7 +23,7 @@ The steps, each usable on its own:
 
 import warnings
 from contextlib import contextmanager
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 
 import numpy as np
 from scipy.optimize import brentq
@@ -37,29 +38,42 @@ from aiyagari1994qje.population import Population, asset_grid
 class Calibration:
     """Parameters of the economy. The defaults are Aiyagari's baseline (Table II, σ = 0.2, ρ = 0.6, μ = 3).
 
-    The income process is Aiyagari's: the AR(1) he states, represented, as he computed it, by
-    Tauchen's seven-state chain; the chain, not the AR(1), is the process the households face.
-    The labor endowment is normalized to a mean of one, as Aiyagari's is, so labor supply L is one
-    (normalize_labor_endowment; version 2.0 and earlier did not normalize it, and L was about 1.02).
-    The normalization scales every household's income, assets and consumption by one number, so it
-    changes capital and the other quantities in levels, and leaves the interest rate, the wage, the
-    saving rate and every share and ratio as they were.
-    households, periods and periods_averaged are settings of the simulation, not parameters of
-    the economy; they stay here so that code written for version 1.1 still runs.
+    The income process is the AR(1) Aiyagari states, his equation (9): the log labor endowment follows
+    log ℓ' = ρ log ℓ + σ (1 - ρ²)^(1/2) ε, with ε standard normal, so σ is its unconditional standard
+    deviation and ρ its persistence. How the AR(1) is discretized is a setting, not a parameter:
+    Settings.income_states and Settings.tauchen_bound, by default Aiyagari's own seven-state Tauchen
+    chain, whose answer his Table II reports. Since version 2.3; until then the chain was taken to be the
+    economy, and its two numbers were here.
+    The labor endowment has a mean of one, as Aiyagari states it ("per capita labor endowment is
+    normalized to unity"), so labor supply L is one (normalize_labor_endowment; version 2.0 and earlier
+    did not normalize it, and L was about 1.02). A chain keeps the mean exactly one by dividing its
+    endowments by its own mean, as Aiyagari's computation does. The normalization scales every
+    household's income, assets and consumption by one number, so it changes capital and the other
+    quantities in levels, and leaves the interest rate, the wage, the saving rate and every share and
+    ratio as they were.
+    Settings kept here so that older code still runs: households, periods and periods_averaged, of the
+    simulation (version 1.1), and income_states and tauchen_bound, of the discretization (version 2.2).
+    The last two are None unless given; a value given here is used in place of the Settings' value.
     """
 
     discount_factor: float = 0.96
     relative_risk_aversion: float = 3
     capital_share: float = 0.36
     depreciation_rate: float = 0.08
-    income_persistence: float = 0.6  # of the log labor endowment, an AR(1)
-    income_standard_deviation: float = 0.2  # unconditional, of the log labor endowment
-    income_states: int = 7  # points in the Tauchen approximation
-    tauchen_bound: float = 3.0  # outermost points, in unconditional standard deviations
-    normalize_labor_endowment: bool = True  # divide the endowment by its mean, so that L = 1, as Aiyagari does
+    income_persistence: float = 0.6  # ρ, of the log labor endowment, an AR(1)
+    income_standard_deviation: float = 0.2  # σ, unconditional, of the log labor endowment
+    income_states: int = None  # a setting (Settings.income_states); here for code written for version 2.2
+    tauchen_bound: float = None  # a setting (Settings.tauchen_bound); here for code written for version 2.2
+    normalize_labor_endowment: bool = True  # the mean endowment is one, so that L = 1, as Aiyagari states it
     households: int = 1000  # simulated
     periods: int = 1000  # simulated
     periods_averaged: int = 700  # statistics use simulated periods (periods - periods_averaged) to (periods - 2)
+
+    def __repr__(self):
+        # income_states and tauchen_bound, kept for code written for version 2.2, are shown only when given
+        shown = [(f.name, getattr(self, f.name)) for f in fields(self)
+                 if not (f.name in ("income_states", "tauchen_bound") and getattr(self, f.name) is None)]
+        return "Calibration(" + ", ".join(f"{name}={value!r}" for name, value in shown) + ")"
 
 
 @dataclass(frozen=True)
@@ -67,6 +81,13 @@ class Settings:
     """How the economy is solved. The defaults are the medium level (LEVELS["medium"]); LEVELS["original"]
     is the notebook's through version 1.1.
 
+    income_states, tauchen_bound: how the AR(1) of the calibration is discretized: Aiyagari's method,
+        Tauchen's, with income_states log endowments evenly spaced tauchen_bound unconditional standard
+        deviations either side of zero and the transition probabilities from the normal, cut at the
+        midpoints (his Working Paper 502, note 33). The defaults, 7 and 3, are his, and Table II is this
+        method's answer. With tauchen_bound held fixed, more states do not approach the AR(1): the chain's
+        support stays within the bound. The AR(1)'s own answer is the reference's with Rouwenhorst's chain
+        (reference.py; table-ii/reference-ar1.json). Every level uses Aiyagari's 7 and 3.
     asset_grid_*: the grid of end-of-period assets, above the borrowing limit and in units of the
         wage, on which HARK's endogenous grid method computes the consumption rule. HARK builds
         it: asset_grid_points points from asset_grid_min to asset_grid_max, equally spaced after
@@ -100,6 +121,8 @@ class Settings:
     histogram_curvature: float = 3.0
     histogram_units: str = "levels"
     seed: int = 0
+    income_states: int = 7  # last, so that Settings built by position as in version 2.2 still mean the same
+    tauchen_bound: float = 3.0
 
     def __post_init__(self):
         if self.population not in ("simulation", "histogram"):
@@ -146,7 +169,7 @@ AIYAGARI_TABLE_II = {
 # ---- households
 
 def tauchen_chain(n=7, tau=0.6, sigma=0.2, bound=3.0):
-    """Tauchen's n-state approximation to the log labor endowment, an AR(1) with persistence tau
+    """Tauchen's n-state discretization of the log labor endowment, an AR(1) with persistence tau
     and unconditional standard deviation sigma; the outermost states are bound standard deviations out.
 
     Returns (x, P): the log labor endowments x_j, and P[i, j], the probability of state j next period from state i.
@@ -154,10 +177,20 @@ def tauchen_chain(n=7, tau=0.6, sigma=0.2, bound=3.0):
     return make_tauchen_ar1(n, sigma * (1 - tau**2) ** 0.5, tau, bound)
 
 
-def _chain(cal):
-    """The calibration's chain (x, P), with the log endowments shifted so that the mean endowment is one when the
-    calibration normalizes it."""
-    x, P = tauchen_chain(cal.income_states, cal.income_persistence, cal.income_standard_deviation, cal.tauchen_bound)
+def discretization(calibration, settings=None):
+    """(income_states, tauchen_bound): the settings', or the calibration's where code written for version 2.2 gives
+    them there."""
+    s = settings or Settings()
+    states = calibration.income_states if getattr(calibration, "income_states", None) is not None else s.income_states
+    bound = calibration.tauchen_bound if getattr(calibration, "tauchen_bound", None) is not None else s.tauchen_bound
+    return states, bound
+
+
+def _chain(cal, settings=None):
+    """The chain (x, P) that discretizes the calibration's AR(1) by the settings' method, with the log endowments
+    shifted so that the chain's mean endowment is one when the calibration normalizes it."""
+    states, bound = discretization(cal, settings)
+    x, P = tauchen_chain(states, cal.income_persistence, cal.income_standard_deviation, bound)
     if getattr(cal, "normalize_labor_endowment", False):
         x = np.asarray(x) - np.log(stationary_probabilities(P) @ np.exp(x))
     return x, P
@@ -179,11 +212,11 @@ def make_households(calibration, chain=None, settings=None):
     households carry a drawn history of shocks, so every simulation of them, at any interest
     rate, replays the same shocks.
 
-    chain: (x, P) from tauchen_chain; by default, the calibration's.
+    chain: (x, P) from tauchen_chain; by default, the calibration's AR(1) discretized by the settings.
     settings: a Settings; by default, the medium level.
     """
     cal, s = calibration, settings or Settings()
-    x, P = chain if chain is not None else _chain(cal)
+    x, P = chain if chain is not None else _chain(cal, s)
     N = len(x)
     households = MarkovConsumerType(
         CRRA=cal.relative_risk_aversion,
@@ -438,7 +471,7 @@ class Equilibrium:
         if self.settings is None:
             self.settings = getattr(self.households, "settings", None) or LEVELS["original"]
         cal = self.calibration
-        x, self.transition_matrix = _chain(cal)
+        x, self.transition_matrix = _chain(cal, self.settings)
         self.labor_endowments = np.exp(x)
         self.interest_rate = self.interest_factor - 1
         self.time_preference_rate = 1 / cal.discount_factor - 1
@@ -543,13 +576,14 @@ class Equilibrium:
     # ---- what was solved, and how well
 
     def effective_member(self):
-        """The economy the households actually face: the chain that represents the AR(1), with its moments."""
+        """The economy as computed: the chain that discretizes the AR(1), with its moments."""
         x, P = self.households.chain
         pi = stationary_probabilities(P)
         sd = float(np.sqrt(pi @ (x - pi @ x) ** 2))
         autocorrelation = float((pi * (x - pi @ x)) @ (P @ (x - pi @ x))) / sd**2
+        bound = discretization(self.calibration, self.settings)[1]
         return {
-            "income_process": f"Tauchen's method: {len(x)} states, the outermost {self.calibration.tauchen_bound:g} "
+            "income_process": f"Tauchen's method: {len(x)} states, the outermost {bound:g} "
             "unconditional standard deviations out",
             "log_labor_endowment_by_state": [float(v) for v in x],
             "transition_matrix": [[float(p) for p in row] for row in P],
@@ -651,11 +685,13 @@ def _rounded(tree):
     return None if tree is None else _sig(tree)
 
 
-def _published(cal):
-    # Aiyagari's Table II values, when the calibration is one of its cells
+def _published(cal, settings=None):
+    # Aiyagari's Table II values, when the calibration is one of its cells and the AR(1) is discretized by his method
     defaults = Calibration()
-    others = ("discount_factor", "capital_share", "depreciation_rate", "income_states", "tauchen_bound")
+    others = ("discount_factor", "capital_share", "depreciation_rate")
     if any(getattr(cal, name) != getattr(defaults, name) for name in others):
+        return None
+    if discretization(cal, settings) != (7, 3.0):
         return None
     cell = AIYAGARI_TABLE_II.get((cal.income_standard_deviation, cal.income_persistence, cal.relative_risk_aversion))
     return cell and {"interest_rate": _sig(cell[0] / 100), "saving_rate": _sig(cell[1] / 100)}
@@ -678,14 +714,14 @@ def _numbers(eq):
             "depreciation_rate": cal.depreciation_rate,
             "income_persistence": cal.income_persistence,
             "income_standard_deviation": cal.income_standard_deviation,
-            "income_states": cal.income_states,
-            "tauchen_bound": cal.tauchen_bound,
             "borrowing_limit": 0.0,
-            "labor_endowment_by_state": [_sig(v) for v in eq.labor_endowments],
         },
         "effective_member": eq.effective_member(),
         "settings": {k: (list(v) if isinstance(v, tuple) else v) for k, v in asdict(s).items()},
     }
+    # the discretization actually used, where code written for version 2.2 gave it in the calibration
+    numbers["settings"]["income_states"], numbers["settings"]["tauchen_bound"] = discretization(cal, s)
+    numbers["effective_member"]["labor_endowment_by_state"] = [_sig(v) for v in eq.labor_endowments]
     if simulated:
         numbers["simulation"] = {
             "households": cal.households,
@@ -719,13 +755,17 @@ def _numbers(eq):
         "return_patience_factor": _sig(eq.return_patience_factor),
         "perfect_foresight_marginal_propensity_to_consume": _sig(1 - eq.return_patience_factor),
         "diagnostics": _rounded(eq.diagnostics()),
-        "aiyagari_1994": _published(cal),
+        "aiyagari_1994": _published(cal, s),
         "definitions": {
-            "effective_member": "The income process the households face: the chain that represents the AR(1) of the "
-            "calibration, with its own moments, which differ from the AR(1)'s",
-            "settings": "How the economy was solved: the grid of HARK's rule (asset_grid_*, in units of the wage), whether "
-            "the rule is interpolated cubically or linearly (cubic_interpolation) and how the population was computed "
-            "(population: simulation or histogram; histogram_*, its grid)",
+            "calibration": "The economy: its parameters, with the income process the AR(1) of Aiyagari's equation (9), "
+            "whose unconditional standard deviation and persistence are income_standard_deviation and income_persistence",
+            "effective_member": "The income process as computed: the chain by which the settings discretize the AR(1) of "
+            "the calibration (Aiyagari's method at the defaults), with its own moments, which differ from the AR(1)'s, "
+            "and each state's labor endowment",
+            "settings": "How the economy was solved: how the AR(1) is discretized (income_states, tauchen_bound), the grid "
+            "of HARK's rule (asset_grid_*, in units of the wage), whether the rule is interpolated cubically or linearly "
+            "(cubic_interpolation) and how the population was computed (population: simulation or histogram; "
+            "histogram_*, its grid)",
             "simulation": "Households are simulated for periods 0 to periods - 1; the equilibrium's averages and the "
             "statistics of the distribution use every household in first_period_averaged to last_period_averaged",
             "equilibrium.interest_rate": "r*, the net return on capital at which households' saving equals firms' demand for capital",
