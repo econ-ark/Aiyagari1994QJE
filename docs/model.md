@@ -189,7 +189,7 @@ level's grid. Against it ([`../table-ii/accuracy.md`](../table-ii/accuracy.md), 
   - **His method, converged:** lower by 0.12 percentage points on average, and by up to 0.74, at σ = 0.4, ρ = 0.9,
     μ = 5. There the saving rate is 36.39 percent, against the AR(1)'s 33.26.
   - **His published table:** lower by 0.19 on average and by up to 1.00. It is above the AR(1)'s rate only in five
-    cells where risk is smallest (σ = 0.2, ρ ≤ 0.3).
+    cells, all at σ = 0.2 and ρ ≤ 0.3, where risk is smallest.
 - **Where income is little persistent, the method costs little:** at most 0.024 percentage points at σ = 0.2 and
   ρ ≤ 0.3, and 0.105 at σ = 0.4. At the baseline the AR(1)'s rate is 3.9116 percent, against his method's 3.8785.
 - **21 states is close to the limit.**
