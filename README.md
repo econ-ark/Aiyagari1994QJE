@@ -13,9 +13,20 @@
 
 This repository computes the stationary equilibrium of the **Aiyagari (1994)** economy, its interest rate and saving rate, for every cell of the paper's Table II, with two toolkits: HARK's `MarkovConsumerType`, and dolo with its extension to heterogeneous agents, DolARK. The model shows how precautionary saving by households facing uninsurable income risk and a borrowing constraint raises aggregate capital and lowers the interest rate.
 
-The two toolkits solve one economy, Aiyagari's seven-state Tauchen chain for income with the endowment normalized to a mean of one, and their populations of households are computed by one code: the stationary distribution on a grid of its own (`src/aiyagari1994qje/population.py`). Each is measured against a third solution, independent of both and converged (`src/aiyagari1994qje/reference.py`, recorded for all 24 cells in `table-ii/reference-converged.json`): at the medium level, the default, HARK's interest rate is within 0.00003 percentage points of it in every cell, and dolo's within 0.0006. Aiyagari's published values differ from it by up to 0.26 percentage points, where income is most persistent and volatile and households most averse to risk: they are his numerical solution, and they are not exact.
+The economy's income process is the AR(1) Aiyagari states, with the labor endowment normalized to a mean of one. Aiyagari solved it by discretizing the AR(1) as a seven-state Tauchen chain, and the two toolkits solve it by his method, on his chain, so that they solve one discretized economy; their populations of households are computed by one code: the stationary distribution on a grid of its own (`src/aiyagari1994qje/population.py`). Each is measured against a third solution of that economy, independent of both and converged (`src/aiyagari1994qje/reference.py`, recorded for all 24 cells in `table-ii/reference-converged.json`): at the medium level, the default, HARK's interest rate is within 0.00003 percentage points of it in every cell, and dolo's within 0.0006. Aiyagari's published values differ from it by up to 0.26 percentage points, where income is most persistent and volatile and households most averse to risk: they are his numerical solution, and they are not exact. And Table II itself is the answer of Aiyagari's method, not of the AR(1): the AR(1)'s own interest rates (`table-ii/reference-ar1.json`) are higher in every cell, by 0.12 percentage points on average and up to 0.74, because his seven-state chain overstates the AR(1)'s risk where income is persistent.
 
 For the baseline calibration, the HARK notebook also draws the consumption functions, the distribution of wealth, and the supply of and demand for capital, and writes those figures and the economy's key numbers to `baseline/` for other documents to use. The HARK computation is also a Python package, `aiyagari1994qje`, that other programs can install to compute the same numbers and draw the same figures. [`docs/model.md`](docs/model.md) states the economy exactly, for a comparison of toolkits.
+
+## What Changed in Version 2.3
+
+Version 2.3 takes the AR(1) as the economy, and Aiyagari's seven-state chain as his method of solving it.
+
+- **The AR(1) is the economy.** Aiyagari's equation (9) states the income process as an AR(1); his seven-state Tauchen chain is the method he solved it with. `Calibration` holds the AR(1)'s parameters. The chain's 7 states and its bound of 3 standard deviations are settings (`Settings.income_states`, `Settings.tauchen_bound`); code that gives them to `Calibration`, as version 2.2's could, still runs. Both toolkits are still given his chain, so they still reproduce Table II by his method, and none of version 2.2's numbers changes.
+- **The AR(1)'s own answer.** `table-ii/reference-ar1.json` solves every cell of Table II with the AR(1) itself: the reference solution with Rouwenhorst's chain at 21 states, whose standard deviation and autocorrelation are the AR(1)'s, in place of Aiyagari's. Its interest rates are higher than his method's in every cell, by 0.12 percentage points on average and up to 0.74 (σ = 0.4, ρ = 0.9, μ = 5): his chain overstates the AR(1)'s risk where income is persistent, and households save against it. From 15 states to 21 the rates change by at most 0.013 percentage points (`table-ii/reference-ar1-15.json`; [`table-ii/accuracy.md`](table-ii/accuracy.md); [`docs/model.md`](docs/model.md), "The AR(1)'s own answer").
+- **The normalization is stated in the economy.** The mean endowment is one, ℓ(x) = e^(x − σ²/2); a chain keeps it exactly one by dividing its endowments by its own mean, as Aiyagari's computation does. No number changes.
+- **The documents say which is the economy and which the method:** [`docs/model.md`](docs/model.md) states the household's problem with the AR(1) and Aiyagari's chain as a method, and both notebooks and `baseline/numbers.json`'s definitions follow. `numbers.json` records the discretization under `settings`, and each state's endowment under `effective_member`.
+
+At the baseline the quoted numbers do not change. The AR(1)'s own interest rate there is 3.9116 percent, against 3.8785 by Aiyagari's method.
 
 ## What Changed in Version 2.2
 
@@ -44,14 +55,15 @@ Version 2.0 changes the REMARK's numbers, because its earlier ones were not conv
 
 - **The HARK replication's two errors.** Through version 1.1 the HARK notebook computed households' rule on 48 points of assets up to 20 wage units, and their population by simulating 1,000 households for 1,000 periods and averaging the last 700. At the baseline the coarse rule overstates households' saving by about 9 percent at a given interest rate, and the simulation understates it by about 3 percent, because at $\beta(1+r) = 0.997$ the distribution's upper tail takes centuries to fill in and 300 periods of burn-in are too few. The two errors pulled in opposite directions, and the equilibrium, 3.8622 percent, came within 0.02 percentage points of Aiyagari's 3.8767 for that reason. Converged, it is 3.8783 percent. The HARK notebook now shows both errors.
 - **The population on a grid of its own.** The package computes the stationary distribution directly (Young's 2010 lottery method), on a grid unrelated to the rule's, and refines the rule's grid. `aiyagari1994qje.LEVELS` names the settings: `original` (version 1.1's, number for number), `low`, `medium` (the default) and `high`.
-- **The DolARK notebook solves Aiyagari's economy.** Through version 1.1 its model file stated another: an Euler equation that is the CRRA one only for log utility; a `VAR1` that dolo turned into a three-state Rouwenhorst chain where Aiyagari's households face a seven-state Tauchen chain; and one grid of 75 points evenly spaced to 300 for both the rule and the population. Its gap of up to 1.85 percentage points from Aiyagari's table came from the economy, not the method. The notebook now says how much each difference mattered (`dolark-environment/first_version.py`).
+- **The DolARK notebook solves Aiyagari's economy.** Through version 1.1 its model file stated another: an Euler equation that is the CRRA one only for log utility; a `VAR1` that dolo turned into a three-state Rouwenhorst chain where Aiyagari discretized the AR(1) by a seven-state Tauchen chain; and one grid of 75 points evenly spaced to 300 for both the rule and the population. Its gap of up to 1.85 percentage points from Aiyagari's table came from what it was given to solve, not from dolo's solver. (Version 2.3 counts the chain as a method: the VAR1 was the right economy, discretized more coarsely than Aiyagari's.) The notebook now says how much each difference mattered (`dolark-environment/first_version.py`).
 - **The results of record.** `table-ii/` holds Table II solved by each toolkit at each level, with the commit, the versions, the machine and diagnostics for every cell (`table-ii/record.py`).
 
 The baseline's quoted numbers change little: the interest rate is 3.88 percent (3.86 before), capital is about 4 percent above its complete-markets level (3.8 percent; 4.0 before), the wealth Gini 0.39 (0.38), the richest 1 percent hold 3.8 percent of wealth (3.6), 0.34 percent of households are at the borrowing constraint (0.26), and the average MPC is 0.055 (0.054).
 
 ## Key Features
 
-- **Two Toolkits, One Economy**: HARK's `MarkovConsumerType` and dolo/DolARK, given the same income chain and the same population code
+- **Two Toolkits, One Economy**: HARK's `MarkovConsumerType` and dolo/DolARK, given the same discretization of the AR(1), Aiyagari's chain, and the same population code
+- **The AR(1)'s Own Answer**: every cell of Table II solved with the AR(1) itself, Rouwenhorst's chain refined, beside Aiyagari's method
 - **Complete Parameter Replication**: All 24 parameter combinations of Aiyagari (1994) Table II
 - **Converged Results, Shown to Converge**: named levels of settings, with the record of each toolkit at each level in `table-ii/`
 - **Diagnostics That Need No Reference Solution**: Euler equation errors, the residuals of the markets for capital and goods, and the share of households beyond each grid, for every equilibrium
@@ -136,9 +148,9 @@ The two notebooks need package versions that cannot be installed together. The H
 | `pyproject.toml`, `uv.lock` | The package and the HARK notebook's environment, and the lockfile that pins every version |
 | `dolark-environment/` | The DolARK notebook's environment (`pyproject.toml`, `uv.lock`), its computation packaged (`aiyagari_dolark.py`), DolARK's own route as released (`as_released.py`), and the account of its first version (`first_version.py`) |
 | `Aiyagari.yaml` | The model file that dolo and DolARK read |
-| `table-ii/` | Table II solved by each toolkit at each level and by the converged reference, Aiyagari's published table, `record.py`, which writes them, and `accuracy.md` (from `accuracy.py`), every record against the converged solution |
+| `table-ii/` | Table II solved by each toolkit at each level, by the converged reference on Aiyagari's chain and on the AR(1) itself, Aiyagari's published table, `record.py`, which writes them, and `accuracy.md` (from `accuracy.py`), every record against the converged solution |
 | `docs/model.md` | The economy stated exactly, with a register of the conventions that made two solutions differ |
-| `tests/` | Tests: the income chain against Aiyagari's Table I and the population code against populations known exactly, in both environments; HARK's rule read back from its export; HARK's cubic rule against the reference; the README's baseline table against `baseline/numbers.json` |
+| `tests/` | Tests: Aiyagari's chain against his Table I, Rouwenhorst's chain against the AR(1)'s moments and the population code against populations known exactly, in both environments; HARK's rule read back from its export; HARK's cubic rule against the reference; the README's baseline table against `baseline/numbers.json` |
 | `Dockerfile` | Container that runs `reproduce.sh` |
 | `binder/environment.yml`, `binder/postBuild` | Binder and REMARK-tooling adapter: installs uv, then builds the environments |
 | `myst.yml`, `.github/workflows/myst-deploy.yml` | Publishes the notebooks as a website on GitHub Pages on every push to `main` |
@@ -148,13 +160,13 @@ The two notebooks need package versions that cannot be installed together. The H
 
 ## Model Description
 
-Infinitely lived households face idiosyncratic shocks to their labor endowment, cannot insure them, and cannot borrow. The log endowment is an AR(1), which Aiyagari represents, and his households face, as a seven-state Markov chain built by Tauchen's method; the chain's moments differ from the AR(1)'s, most at high persistence. Firms produce with Cobb-Douglas technology. In the stationary equilibrium, households hold the capital firms use, at the interest rate firms pay.
+Infinitely lived households face idiosyncratic shocks to their labor endowment, cannot insure them, and cannot borrow. The log endowment is an AR(1). Aiyagari computed with a seven-state Markov chain that discretizes it by Tauchen's method, a method of solution, not part of the economy; the chain's moments differ from the AR(1)'s, most at high persistence. Firms produce with Cobb-Douglas technology. In the stationary equilibrium, households hold the capital firms use, at the interest rate firms pay.
 
-Parameters follow the paper: β = 0.96, capital share α = 0.36, depreciation δ = 0.08, with σ ∈ {0.2, 0.4}, ρ ∈ {0, 0.3, 0.6, 0.9} and relative risk aversion μ ∈ {1, 3, 5}. [`docs/model.md`](docs/model.md) states the economy exactly: the household's problem, the chain, the solution and its objects, when it exists, and what a solution reports.
+Parameters follow the paper: β = 0.96, capital share α = 0.36, depreciation δ = 0.08, with σ ∈ {0.2, 0.4}, ρ ∈ {0, 0.3, 0.6, 0.9} and relative risk aversion μ ∈ {1, 3, 5}. [`docs/model.md`](docs/model.md) states the economy exactly: the household's problem, the AR(1), Aiyagari's discretization of it, the solution and its objects, when it exists, and what a solution reports.
 
 ## Key Results
 
-Across the 24 cells of Table II, the interest rate compared with the converged solution ([`table-ii/accuracy.md`](table-ii/accuracy.md) has every record, cell by cell):
+Across the 24 cells of Table II, the interest rate compared with the converged solution of Aiyagari's method, his seven-state chain ([`table-ii/accuracy.md`](table-ii/accuracy.md) has every record, cell by cell):
 
 | Solution | Largest gap | Mean gap |
 |---|---|---|
@@ -171,6 +183,17 @@ Aiyagari's gaps are largest where income is most persistent and most volatile an
 
 Version 2.0's medium level shows why a converged solution is needed: there HARK and DolARK agreed to 0.0032 percentage points, but both understated the interest rate by up to 0.009, because both interpolated the rule linearly. Aiyagari's saving rate is $\delta\alpha/(r + \delta)$ at his interest rate in every cell, rounded, so his table holds one number per cell.
 
+### The AR(1)'s Own Answer
+
+Every solution above is Aiyagari's method, his seven-state chain for the AR(1). The AR(1) itself, solved with Rouwenhorst's chain at 21 states (`table-ii/reference-ar1.json`), has a higher interest rate in every cell:
+
+| Solution, against the AR(1)'s own answer | Largest gap | Mean gap |
+|---|---|---|
+| Aiyagari's method, converged | 0.74 pp | 0.12 pp |
+| Aiyagari (1994), as published | 1.00 pp | 0.19 pp |
+
+The gaps grow with persistence and volatility. His chain's standard deviation exceeds the AR(1)'s most at ρ = 0.9, so it overstates the risk households face, and they save more: at σ = 0.4, ρ = 0.9, μ = 5 his method's saving rate is 36.39 percent, the AR(1)'s 33.26. At 21 states the AR(1)'s rates are within about 0.03 percentage points of their limit in the riskiest cell, and 0.013 in the others, judged from the change from 15 states ([`docs/model.md`](docs/model.md), "The AR(1)'s own answer").
+
 ### The Baseline Economy
 
 At the baseline calibration (σ = 0.2, ρ = 0.6, μ = 3), at the medium level, from `baseline/numbers.json`:
@@ -185,7 +208,7 @@ At the baseline calibration (σ = 0.2, ρ = 0.6, μ = 3), at the medium level, f
 | Share of households at the borrowing constraint | 0.34% |
 | Average marginal propensity to consume | 0.055 |
 
-The labor endowment is normalized to a mean of one, as Aiyagari's is: labor supply L is one, and capital and the wage are levels for a population of mass one. `numbers.json` also records the economy actually solved (the chain, with its moments), the settings, and the diagnostics.
+The labor endowment is normalized to a mean of one, as Aiyagari's is: labor supply L is one, and capital and the wage are levels for a population of mass one. `numbers.json` also records the economy actually computed (the chain that discretizes the AR(1), with its moments), the settings, and the diagnostics.
 
 ### Using the Model in Another Program: the `aiyagari1994qje` Package
 
@@ -208,7 +231,7 @@ solve_equilibrium(Calibration(), settings=LEVELS["high"])       # converged furt
 solve_equilibrium(Calibration(), settings=LEVELS["original"])   # version 1.1's settings
 ```
 
-`Calibration` takes any of the paper's parameters, for example `Calibration(income_standard_deviation=0.4, income_persistence=0.9, relative_risk_aversion=5)`; `Settings` takes the method's choices: the grid of HARK's rule and whether it is interpolated cubically (`cubic_interpolation`), how the population is computed (`"histogram"` or `"simulation"`), the population's grid and its units (`histogram_units`), and the simulation's seed. The steps of the computation are public too, for showing them one at a time: `tauchen_chain`, `make_households` (a HARK `MarkovConsumerType`), `solve_households`, `stationary_population`, `simulate`, `capital_supply` and `capital_demand`; `aiyagari1994qje.population` computes a stationary population from any toolkit's rule, and `eq.rule()` writes a linearly interpolated HARK rule out as data (`cubic_interpolation=False`, as in `LEVELS["original"]` and `LEVELS_2_0`), which `aiyagari1994qje.evaluate_rule` evaluates without HARK. The plotting functions only draw on the Axes they are given; they set no styles and neither save nor show a figure. `table_ii()` recomputes all of Table II, in about 50 minutes at the medium level. These times are for one core of a 2012 Intel Xeon (E5-2630); a recent machine is faster.
+`Calibration` takes any of the paper's parameters, for example `Calibration(income_standard_deviation=0.4, income_persistence=0.9, relative_risk_aversion=5)`; `Settings` takes the method's choices: the discretization of the AR(1) (`income_states` and `tauchen_bound`, Aiyagari's 7 and 3 by default), the grid of HARK's rule and whether it is interpolated cubically (`cubic_interpolation`), how the population is computed (`"histogram"` or `"simulation"`), the population's grid and its units (`histogram_units`), and the simulation's seed. The steps of the computation are public too, for showing them one at a time: `tauchen_chain`, `make_households` (a HARK `MarkovConsumerType`), `solve_households`, `stationary_population`, `simulate`, `capital_supply` and `capital_demand`; `aiyagari1994qje.population` computes a stationary population from any toolkit's rule, and `eq.rule()` writes a linearly interpolated HARK rule out as data (`cubic_interpolation=False`, as in `LEVELS["original"]` and `LEVELS_2_0`), which `aiyagari1994qje.evaluate_rule` evaluates without HARK. The plotting functions only draw on the Axes they are given; they set no styles and neither save nor show a figure. `table_ii()` recomputes all of Table II, in about 50 minutes at the medium level. These times are for one core of a 2012 Intel Xeon (E5-2630); a recent machine is faster.
 
 The package's dependencies are ranges (`numpy>=2`, and current `scipy` and `matplotlib`), so it fits into other projects' environments, with one exception: HARK. Its Markov solver's fix for a binding borrowing limit (econ-ark/HARK#1858) is in no release yet, so the package requires HARK's main branch at a pinned commit, which pip installs from GitHub. With that commit it returns exactly the notebook's numbers: CI installs it with pip on Python 3.12 to 3.14 and checks every number against `baseline/numbers.json`.
 
@@ -216,7 +239,7 @@ The saving rate comes two ways. `saving_rate_from_capital` is δK/Y = δα/(r + 
 
 ### Using the Baseline Figures and Numbers Elsewhere
 
-The files in `baseline/` are committed, so other documents can also use them directly, without installing anything. To keep a document from changing when this repository does, link a specific commit rather than a branch or a tag, for example `https://raw.githubusercontent.com/econ-ark/Aiyagari1994QJE/<commit>/baseline/capital-supply-demand.png`. `numbers.json` records the calibration, the settings and the chain solved, and defines every number.
+The files in `baseline/` are committed, so other documents can also use them directly, without installing anything. To keep a document from changing when this repository does, link a specific commit rather than a branch or a tag, for example `https://raw.githubusercontent.com/econ-ark/Aiyagari1994QJE/<commit>/baseline/capital-supply-demand.png`. `numbers.json` records the calibration, the settings and the chain computed, and defines every number.
 
 The committed files are those the Docker image writes. They carry no timestamps or version stamps, so rerunning the notebook on the same machine rewrites every file byte for byte. On another machine the SVG files and every pixel of the PNG files come out the same. Two kinds of bytes can differ:
 - **the PNG files' bytes**, because the compression depends on the zlib library that writes them;
@@ -238,13 +261,14 @@ The REMARK is arranged so that a comparison of toolkits' solutions, such as thos
 
 - **An exact statement** of the economy, its solution and its objects, the conditions under which it exists, and what a solution reports ([`docs/model.md`](docs/model.md));
 - **Members**: Table II's 24 cells, with Aiyagari's numbers as published values, not a reference;
-- **The economy actually solved** recorded with each solution: the chain and its moments;
+- **The economy actually computed** recorded with each solution: the chain that discretizes the AR(1), and its moments;
+- **The AR(1)'s own answer** for every member, apart from any toolkit's discretization ([`table-ii/reference-ar1.json`](table-ii/reference-ar1.json));
 - **The parameters apart from the settings**, and named levels of settings that converge;
 - **One population code for every toolkit**, on a grid of its own, so that toolkits differ only by their rules;
 - **Diagnostics that need no reference solution**, and a converged reference solution for every member, against which every record is measured;
 - **A register of conventions** that made two solutions differ ([`docs/model.md`](docs/model.md)).
 
-Still open for such a comparison: whether its canonical income process is the AR(1) or Aiyagari's stated chain, which are different economies.
+The income process is the AR(1), since version 2.3: a toolkit's chain, Aiyagari's included, is its method, and its number of states and bound are its settings. Until then this was left open.
 
 ## Output Guide
 
@@ -295,7 +319,7 @@ If you use this implementation, please cite:
   author = {Edwards, Adam},
   title = {Aiyagari (1994QJE): Uninsured Idiosyncratic Risk and Aggregate Saving - Computational Implementation},
   url = {https://github.com/econ-ark/Aiyagari1994QJE},
-  version = {2.2.0},
+  version = {2.3.0},
   year = {2024}
 }
 ```

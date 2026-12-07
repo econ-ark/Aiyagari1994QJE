@@ -10,41 +10,63 @@ the same economy for a reader. A comparison of toolkits, such as those of
 ## The household
 
 A continuum of households of mass one, each infinitely lived. A household's state at the start of a period is its
-assets $a$ and its income state $j$; it chooses consumption $c$ and end-of-period assets $a'$:
+assets $a$ and its log labor endowment $x$; it chooses consumption $c$ and end-of-period assets $a'$:
 
 $$
-V(a, j) = \max_{c,\, a'} \; u(c) + \beta \sum_{j'} P_{jj'} V(a', j')
-\quad \text{subject to} \quad c + a' = (1 + r)\,a + w\,\ell_j, \qquad a' \geq 0,
+V(a, x) = \max_{c,\, a'} \; u(c) + \beta\, \mathbb{E}\left[V(a', x') \mid x\right]
+\quad \text{subject to} \quad c + a' = (1 + r)\,a + w\,\ell(x), \qquad a' \geq 0,
 $$
 
 with $u(c) = (c^{1-\mu} - 1)/(1 - \mu)$, and $u(c) = \log c$ when $\mu = 1$. Aiyagari's borrowing limit is
 $a' \geq -\phi$ with $\phi = \min\{b, w \ell_{\min}/r\}$ for $r > 0$; Table II sets $b = 0$, so the limit is zero,
-tighter than the natural limit at every interest rate. A period is a year.
+as tight as the natural limit or tighter at every interest rate. A period is a year.
 
 ## The income process
 
-Seven income states. The log endowments are evenly spaced, $x_j = -3\sigma + (j - 1)\sigma$ for
-$j = 1, \ldots, 7$, and the transition probabilities $P_{ij}$ are Tauchen's (1986) for an AR(1) with persistence
-$\rho$ and innovation standard deviation $\sigma(1 - \rho^2)^{1/2}$: the probability of the interval around $x_j$
-bounded by the midpoints to its neighbors, with what lies beyond the outermost midpoints assigned to the outermost
-states. The labor endowment in state $j$ is $\ell_j = e^{x_j} / \sum_i \pi_i e^{x_i}$, with $\pi$ the chain's
-stationary distribution: Aiyagari normalizes it to a mean of one ("we define $l'_i = l_i/El$", in his Working Paper
-502, note 33), so labor supply is $L = 1$. `tauchen_chain` in the package and in
+The log labor endowment follows the AR(1) of Aiyagari's equation (9):
+
+$$
+x' = \rho\, x + \sigma (1 - \rho^2)^{1/2} \varepsilon', \qquad \varepsilon' \sim N(0, 1),
+$$
+
+so that $x$ is normal with mean zero, unconditional standard deviation $\sigma$ and autocorrelation $\rho$. The
+labor endowment is $\ell(x) = e^{x} / \mathbb{E}\, e^{x} = e^{x - \sigma^2/2}$, with a mean of one, as Aiyagari states
+it ("Per capita labor endowment is normalized to unity", Working Paper 502, note 33), so labor supply is $L = 1$.
+The normal draw is not truncated. Aiyagari calls $\sigma$ the coefficient of variation of earnings; it is the
+standard deviation of their log, and the coefficient of variation of $\ell$ is $(e^{\sigma^2} - 1)^{1/2}$, 0.202 at
+$\sigma = 0.2$ and 0.417 at $\sigma = 0.4$.
+
+This is the economy, since version 2.3. Through version 2.2 the REMARK took Aiyagari's seven-state chain, below, to be
+the economy, and left open whether a comparison of toolkits should take the AR(1) or the chain; version 2.3 takes the
+AR(1), and the chain is a method of solving it.
+
+### Aiyagari's discretization, a method
+
+Aiyagari computed with a seven-state chain that discretizes the AR(1), "to match" it (QJE p. 675): Tauchen's (1986)
+method, as his Working Paper 502 (note 33) states it. The log endowments are evenly spaced, $x_j = -3\sigma + (j -
+1)\sigma$ for $j = 1, \ldots, 7$, and the transition probability $P_{ij}$ is the probability, under the AR(1) from
+$x_i$, of the interval around $x_j$ bounded by the midpoints to its neighbors, with what lies beyond the outermost
+midpoints assigned to the outermost states. The chain's endowments are divided by the chain's own mean, $\ell_j =
+e^{x_j} / \sum_i \pi_i e^{x_i}$ with $\pi$ its stationary distribution ("we define $l'_i = l_i/El$"), so that labor
+supply is exactly one in the economy computed. Its two numbers, the 7 states and the bound of 3 standard deviations,
+are settings (`Settings.income_states`, `Settings.tauchen_bound`). `tauchen_chain` in the package and in
 `dolark-environment/aiyagari_dolark.py` build the chain identically (HARK's `make_tauchen_ar1`), and the reference
 solution builds it from this statement; `tests/test_chain.py` checks that all three reproduce Aiyagari's Table I,
-the coefficient of variation and serial correlation of $\ell$, in all eight cells.
+the coefficient of variation and serial correlation of $\ell$ under the chain, in all eight cells.
 
-**The economy is the chain, not the AR(1).** Aiyagari states the AR(1) and computes with the chain, and his
-households face the chain. Its moments differ from the AR(1)'s, most at high persistence: at $\sigma = 0.4$ and
-$\rho = 0.9$ the chain's log endowment has a standard deviation of 0.468 and an autocorrelation of 0.902; at the
-baseline, 0.212 and 0.599. Until version 2.1 the REMARK did not normalize the endowment, and $L$ was 1.0227 at the
+**The chain is not the AR(1).** Its moments differ from the AR(1)'s, most at high persistence: at $\sigma = 0.4$ and
+$\rho = 0.9$ the chain's log endowment has a standard deviation of 0.468 and an autocorrelation of 0.902, against
+0.4 and 0.9; at the baseline, 0.212 and 0.599. Aiyagari's footnote 38 says as much: Table II's $\sigma$ and $\rho$
+"are the ones used in computing the Markov chain approximation ... not the values ... implied by the Markov chain".
+So Table II is the answer of his method, not of the AR(1). With its bound held at 3 standard deviations, Tauchen's
+chain does not approach the AR(1) as states are added: its support stays within the bound, with the tails lumped
+on the outermost states. The AR(1)'s own answer is below ("The AR(1)'s own answer").
+
+**The normalization.** Until version 2.1 the REMARK did not normalize the endowment, and $L$ was 1.0227 at the
 baseline. Normalizing scales every household's income, assets and consumption by one number, so it divides capital
 and the other levels by 1.0227 there and leaves the interest rate, the wage and every share and ratio as they were.
-
-*Open for a comparison of toolkits:* whether its canonical income process is the AR(1), with each toolkit's chain
-its representation and the number of states a setting refined without limit, or this stated chain. The two are
-different economies. Table II is the stated chain's; a toolkit handed the AR(1) solves the other one, as the first
-version of the DolARK notebook did.
+Dividing a chain's endowments by its own mean, rather than by the AR(1)'s $e^{\sigma^2/2}$, keeps $L$ exactly one
+in the economy computed, and moves no rate or share.
 
 ## Firms and prices
 
@@ -56,19 +78,21 @@ $r = \vartheta = 1/\beta - 1$ and capital $K^\vartheta = L\,((\vartheta + \delta
 
 The solution consists of three objects:
 
-- **the rule** $a'(a, j)$, or equivalently $c(m, j)$ with market resources $m = (1 + r)a + w\ell_j$;
-- **the stationary distribution** $\lambda$ of households over end-of-period assets and the income state in which
-  they were chosen, $(a', j)$;
+- **the rule** $a'(a, x)$, or equivalently $c(m, x)$ with market resources $m = (1 + r)a + w\ell(x)$;
+- **the stationary distribution** $\lambda$ of households over end-of-period assets and the income in which
+  they were chosen, $(a', x)$;
 - **the interest rate** $r^*$, with the wage $w^*$ and capital $K^*$ that go with it,
 
-such that the rule solves the household's problem at $(r^*, w^*)$; $\lambda$ is the stationary distribution of the
-chain on $(a', j)$ that $P$ and the rule generate; households hold the capital firms use, $K^* = \int a' \, d\lambda$;
+such that the rule solves the household's problem at $(r^*, w^*)$; $\lambda$ is the stationary distribution on
+$(a', x)$ that the AR(1) and the rule generate; households hold the capital firms use, $K^* = \int a' \, d\lambda$;
 and $(r^*, w^*)$ are firms' marginal products at $(K^*, L)$. The saving rate is gross investment over output,
 $\delta K/Y = \delta\alpha/(r + \delta)$, a function of $r$; since $C + \delta K = Y$ in a stationary equilibrium,
 $1 - C/Y$ equals it.
 
 An approximation approaches the solution in three senses: the rule uniformly on bounded sets of assets, the
-distribution weakly, and $r^*$ as a number.
+distribution weakly, and $r^*$ as a number. A method that discretizes the AR(1) by a chain solves the economy of that
+chain, with the rule at the chain's states, $a'(a, x_j)$; it approaches the solution only as its chain approaches the
+AR(1).
 
 ## When it exists
 
@@ -76,7 +100,9 @@ distribution weakly, and $r^*$ as a number.
   with no growth it is also the growth impatience condition. Under it households' assets are bounded and the
   stationary distribution is unique (Aiyagari 1994). As $r$ rises to $\vartheta$, mean assets grow without limit,
   so $r^* < \vartheta$.
-- **Income is bounded and positive**: $\ell_{\min} > 0$, so the zero borrowing limit can be met in every state.
+- **Income is positive**, so the zero borrowing limit can be met at every income. Aiyagari's proof assumes income
+  bounded and bounded away from zero, as every finite chain is; the AR(1)'s normal draw is neither. For the AR(1)
+  itself the REMARK relies on the convergence of its discretized solutions, found, not proven.
 - **One root.** Households' supply of capital rises with $r$ in every cell computed, so the market for capital
   clears at one rate; this is found, not proven.
 
@@ -85,8 +111,8 @@ distribution weakly, and $r^*$ as a number.
 Table II's 24 cells: $\sigma \in \{0.2, 0.4\}$, $\rho \in \{0, 0.3, 0.6, 0.9\}$, $\mu \in \{1, 3, 5\}$, with
 $\beta = 0.96$, $\alpha = 0.36$ and $\delta = 0.08$. The baseline is $\sigma = 0.2$, $\rho = 0.6$, $\mu = 3$.
 Aiyagari's published values ([`../table-ii/aiyagari-1994.json`](../table-ii/aiyagari-1994.json)) are his numerical
-solutions: published values, not a reference. The next section says how he computed them and how far they lie from
-the converged solution.
+solutions, by his method, on his chain: published values, not a reference. The next section says how he computed
+them, how far they lie from his method's converged solution, and how far that lies from the AR(1)'s own answer.
 
 ## What a solution reports
 
@@ -96,7 +122,8 @@ As the package's `numbers.json` and the records in [`../table-ii/`](../table-ii/
 - the distribution of wealth: its Gini coefficient, the shares of the richest 1, 5, 10, 20 and 30 percent, the Lorenz
   curve, and the share of households at the borrowing limit;
 - the mean marginal propensity to consume out of market resources;
-- the economy actually solved, the *effective member*: the chain, with its stationary distribution and moments;
+- the economy actually computed, the *effective member*: the chain that discretizes the AR(1), with its stationary
+  distribution, its moments and each state's labor endowment;
 - diagnostics that need no reference solution: Euler equation errors where households hold assets, the residual of
   the market for capital, the goods-market residual $(1 - C/Y) - \delta K/Y$, and the share of households beyond the
   rule's grid and beyond the population's.
@@ -109,6 +136,8 @@ rates: the household compared as a household, before the economy is closed.
 His Working Paper 502 (Federal Reserve Bank of Minneapolis, 1993, doi:10.21034/wp.502), whose "Computation"
 section the published paper shortens, states the method:
 
+- **The income process:** the AR(1) discretized by his seven-state Tauchen chain (above, "Aiyagari's discretization,
+  a method").
 - **The rule:** asset demand as a continuous, piecewise linear function of total resources, for each of the seven
   income states, on an interval from the lowest income at the lowest wage to the largest resources the economy can
   sustain, divided into 25 sub-intervals, finer at the lower end.
@@ -132,7 +161,7 @@ Without a reproduction of his table there is no reliable stand-in for his soluti
 part of the REMARK, and the REMARK reports his table as published and measures it, like every solution here,
 against the converged solution.
 
-**Every method converges to one solution.** HARK's endogenous grid method, linear or cubic, dolo's time iteration,
+**Every method converges to one solution of his chain's economy.** HARK's endogenous grid method, linear or cubic, dolo's time iteration,
 and the reimplementation of his method (the rule by Galerkin's method or by time iteration, the population exact or
 simulated) were solved at rising precision in three cells (the baseline; σ = 0.4, ρ = 0.9, μ = 5; and σ = 0.2,
 ρ = 0, μ = 3). As the precision rises, all of them approach the converged solution:
@@ -148,10 +177,41 @@ where income is most persistent and volatile ([`../table-ii/accuracy.md`](../tab
 of 10,000 draws has a spread of about 0.2 percentage points in the riskiest cell, which could account for that cell,
 but not for the pattern across the table.
 
+### The AR(1)'s own answer
+
+The reference solves the AR(1) itself when Rouwenhorst's chain replaces Aiyagari's
+([`../table-ii/reference-ar1.json`](../table-ii/reference-ar1.json)). That record uses 21 states, whose standard deviation
+and autocorrelation are the AR(1)'s at every number of states, and puts the population on 4,000 points, the medium
+level's grid. Against it ([`../table-ii/accuracy.md`](../table-ii/accuracy.md), "The AR(1)'s own answer"):
+
+- **His method understates the AR(1)'s interest rate in every cell.** His chain's standard deviation exceeds the
+  AR(1)'s, most where income is persistent (above), so households save against more risk than the AR(1) has.
+  - **His method, converged:** lower by 0.12 percentage points on average, and by up to 0.74, at σ = 0.4, ρ = 0.9,
+    μ = 5. There the saving rate is 36.39 percent, against the AR(1)'s 33.26.
+  - **His published table:** lower by 0.19 on average and by up to 1.00. It is above the AR(1)'s rate only in five
+    cells, all at σ = 0.2 and ρ ≤ 0.3, where risk is smallest.
+- **Where income is little persistent, the method costs little:** at most 0.024 percentage points at σ = 0.2 and
+  ρ ≤ 0.3, and 0.105 at σ = 0.4. At the baseline the AR(1)'s rate is 3.9116 percent, against his method's 3.8785.
+- **21 states is close to the limit.**
+  - From 15 states ([`../table-ii/reference-ar1-15.json`](../table-ii/reference-ar1-15.json)) to 21, the rate falls by
+    at most 0.013 percentage points, in the riskiest cell, and by at most 0.0052 in the others.
+  - At σ = 0.2, ρ = 0.9, μ = 3, solved at 7, 11, 15, 21 and 31 states with the population on 6,000 points, the rate
+    falls as about one over the number of states: 3.5810, 3.5797, 3.5791, 3.5787 and 3.5783 percent.
+  - So at 21 states the error is about 2.5 times the change from 15. That is about 0.03 percentage points in the
+    riskiest cell and at most 0.013 in the others, far below his method's gap in each.
+- **The share at the borrowing limit converges unevenly.** Whether the households in a state who have no assets are
+  at the limit turns on where that state falls relative to the kink. That is the knife edge of the register below,
+  among many states. At σ = 0.2, ρ = 0.9, μ = 3 the share is 2.96, 2.10, 2.20, 2.31 and 2.05 percent at 7 to 31
+  states, so the AR(1)'s share there is about 2.0 to 2.3 percent, below his method's 2.73.
+
+So Table II, his and the REMARK's, is the answer of Aiyagari's method, not of the AR(1). The REMARK keeps it as the
+toolkits' common target, since both are given his chain, and records the AR(1)'s own answer beside it.
+
 ## How this REMARK solves it
 
-Two toolkits solve the household's problem: HARK's `MarkovConsumerType`, by the endogenous grid method, and dolo's
-time iteration, through DolARK's model file. One code computes the population from either toolkit's rule
+Two toolkits solve the household's problem on Aiyagari's discretization of the AR(1), his seven-state chain: HARK's
+`MarkovConsumerType`, by the endogenous grid method, and dolo's time iteration, through DolARK's model file. Given
+the same chain, they solve one economy, so their differences are their solutions' errors. One code computes the population from either toolkit's rule
 ([`src/aiyagari1994qje/population.py`](../src/aiyagari1994qje/population.py)): the stationary distribution on a grid
 of end-of-period assets of its own, by Young's (2010) lottery, solved directly. The rule's grid and the population's
 grid are unrelated, and each is refined on its own. The equilibrium is found by Brent's method, on the interest
@@ -171,8 +231,9 @@ points and differ only because their rules do. dolo's rule has its kink restored
 
 **Accuracy is measured against the converged solution,** not by the toolkits' agreement. A third solution,
 independent of both toolkits ([`src/aiyagari1994qje/reference.py`](../src/aiyagari1994qje/reference.py): the
-endogenous grid method in plain numpy on the stated chain, the rule on 4,000 points in levels, the population on
-6,000, the interest rate to 1e-12), is within about 0.0001 percentage points of the limit every method approaches.
+endogenous grid method in plain numpy on Aiyagari's chain, the rule on 4,000 points in levels, the population on
+6,000, the interest rate to 1e-12), is within about 0.0001 percentage points of the limit every method approaches on
+that chain.
 It has solved all 24 cells ([`../table-ii/reference-converged.json`](../table-ii/reference-converged.json)). Against it
 ([`../table-ii/accuracy.md`](../table-ii/accuracy.md)):
 - **At the medium level** HARK's interest rate is within 0.00002 percentage points in every cell and dolo's within
@@ -200,13 +261,21 @@ Each of these made two solutions of the economy differ before it was found; each
 
 - **The form of the Euler equation.** The first DolARK model file wrote it $1 - (\beta(1 + r'))^{1/\theta}\, c/c'$,
   which is the CRRA Euler equation only when $\theta = 1$. Fixed: $1 - \beta(1 + r')(c'/c)^{-\theta}$.
-- **An AR(1) handed to a toolkit.** The first DolARK model file gave dolo a `VAR1`, which dolo discretizes, by
-  default, as a three-state Rouwenhorst chain. Fixed: the stated chain, written out.
+- **The discretization of the AR(1).** The first DolARK model file gave dolo a `VAR1`, which dolo discretizes, by
+  default, as a three-state Rouwenhorst chain, while HARK used Aiyagari's seven-state Tauchen chain. The toolkits
+  were solving one economy, the AR(1), by different methods, and part of their difference was the methods'. Fixed:
+  both are given Aiyagari's chain, written out, so that they solve one discretized economy and their difference is
+  their solutions' (version 2.0); and the AR(1)'s own answer is computed apart, with the chain refined (version 2.3).
+- **Tauchen's bound.** With the bound held at 3 standard deviations, Tauchen's chain does not approach the AR(1) as
+  states are added: its support stays within the bound, and its standard deviation stays above the AR(1)'s. Refined
+  with its bound widened, it approaches the AR(1) slowly; Rouwenhorst's chain has the AR(1)'s standard deviation and
+  autocorrelation at every number of states, and is the reference's for the AR(1)'s own answer.
 - **One grid for the rule and the population.** dolark's `find_steady_state` computes the population on the rule's
   grid, with a dense linear system whose size grows with the square of the grid's; the first version used 75 points
   evenly spaced to 300, four units apart, where households hold six to twelve on average. Fixed: separate grids.
-- **The labor supply used to report.** The first DolARK notebook solved with $L = e^{\sigma^2/2}$ and reported an
-  interest rate recomputed with the chain's mean endowment. Fixed: the chain's mean endowment throughout.
+- **The labor supply used to report.** The first DolARK notebook solved with $L = e^{\sigma^2/2}$, the AR(1)'s mean
+  endowment before normalization, and reported an interest rate recomputed with the chain's. Fixed: the chain's mean
+  endowment throughout, one since version 2.1.
 - **A simulation's burn-in.** The original HARK settings simulated 1,000 households, starting poor, and averaged
   periods 300 to 998. At the baseline $\beta(1 + r) = 0.997$, the distribution's upper tail fills in over centuries,
   and those periods' mean assets fall 3.5 percent short of the stationary mean. Fixed: the stationary distribution,
@@ -250,10 +319,11 @@ Each of these made two solutions of the economy differ before it was found; each
   - Fixed: one mass is fixed instead (the largest, from a few hundred steps of the chain), and the result is scaled
     to sum to one.
   - The answer is the same to round-off, about 16 times faster at 3,000 points, so finer population grids are cheap.
-- **The normalization of the endowment.** Aiyagari divides the endowment by its mean, so $L = 1$; until version 2.1
-  the REMARK did not, and its $L$ was 1.0227 at the baseline. Rates and shares are the same either way; capital and
+- **The normalization of the endowment.** Aiyagari's endowment has a mean of one, so $L = 1$; until version 2.1
+  the REMARK's did not, and its $L$ was 1.0227 at the baseline. Rates and shares are the same either way; capital and
   every other level are not, so version 2.0's capital, 5.78 at the baseline, is 5.65 in Aiyagari's units. Fixed:
-  normalized (`Calibration.normalize_labor_endowment`).
+  normalized (`Calibration.normalize_labor_endowment`), in the economy, $\ell(x) = e^{x - \sigma^2/2}$; a chain keeps
+  the mean exactly one by dividing its endowments by its own mean, as Aiyagari's computation does.
 - **DolARK's starting rule.** dolark's `find_steady_state` starts from `get_starting_rule()`, improved time iteration
   with cubic interpolation from the model file's rule. On this model it reaches NaN within about 20 iterations, runs
   its 1,000 iterations and returns the NaN rule without an error, after about 20 minutes, and the steady state that
